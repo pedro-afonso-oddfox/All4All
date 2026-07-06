@@ -69,6 +69,7 @@ export default function CrisisModal({ selected, onClose }: Props) {
     : (selected.event.relatedCrisisId ? `/help-requests?crisisId=${selected.event.relatedCrisisId}` : '/help-requests');
 
   function openDonate() {
+    if (!selected) return;
     sessionStorage.setItem('donate-data', JSON.stringify({
       crisisId:   isCrisis ? selected.crisis.id : (selected.event.relatedCrisisId ?? null),
       crisisName: name,
