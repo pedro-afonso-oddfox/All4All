@@ -28,13 +28,15 @@ export async function POST(req: Request) {
     const client = new Anthropic();
     const stream = client.messages.stream({
       model: 'claude-opus-4-8',
-      max_tokens: 1024,
+      max_tokens: 4096,
       tools: [
         {
           name: 'provide_coordinates',
           description:
             'Return approximate geographic center coordinates for each crisis event. ' +
-            'When the location field is "unknown", infer the geographic area from the headline and summary.',
+            'When the location field is "unknown", infer the geographic area from the headline and summary. ' +
+            'You MUST return exactly one result per input event — one entry for every index from 0 to N-1, ' +
+            'with no omissions. Always give your best-guess coordinates, even for vague or uncertain locations.',
           input_schema: {
             type: 'object' as const,
             properties: {
@@ -62,8 +64,10 @@ export async function POST(req: Request) {
         {
           role: 'user',
           content:
-            'For each crisis event below, return the approximate geographic center coordinates. ' +
-            'Use the provided location when available; otherwise infer the most likely region from the headline and summary.\n\n' +
+            `For each of the ${events.length} crisis events below (indices 0 to ${events.length - 1}), ` +
+            'return the approximate geographic center coordinates. ' +
+            'Use the provided location when available; otherwise infer the most likely region from the headline and summary. ' +
+            `Your "results" array must contain exactly ${events.length} entries — one per index, no exceptions.\n\n` +
             lines.join('\n'),
         },
       ],
@@ -76,6 +80,10 @@ export async function POST(req: Request) {
     const { results } = toolBlock.input as {
       results: Array<{ index: number; lat: number; lng: number }>;
     };
+
+    if (results.length < events.length) {
+      console.warn(`AI geocode returned ${results.length}/${events.length} results`);
+    }
 
     // Map results back to event ids by index
     const coordMap: Record<string, { lat: number; lng: number }> = {};
