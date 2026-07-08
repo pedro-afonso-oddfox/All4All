@@ -23,6 +23,8 @@ public class AiProviderTrustService {
     private static final Logger log = LoggerFactory.getLogger(AiProviderTrustService.class);
 
     private final ObjectMapper objectMapper;
+    private final TtlCache<ProviderResponse, TrustAssessment> cache =
+            new TtlCache<>(java.time.Duration.ofHours(24).toMillis());
     private AnthropicClient client;
     private boolean available = false;
 
@@ -47,6 +49,10 @@ public class AiProviderTrustService {
     }
 
     public TrustAssessment assess(ProviderResponse provider) {
+        return cache.get(provider, () -> doAssess(provider));
+    }
+
+    private TrustAssessment doAssess(ProviderResponse provider) {
         if (available) {
             try {
                 MessageCreateParams params = MessageCreateParams.builder()

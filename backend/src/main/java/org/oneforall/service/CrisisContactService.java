@@ -34,6 +34,7 @@ public class CrisisContactService {
     private final CrisisRepository crisisRepository;
     private final ObjectMapper objectMapper;
     private final HttpClient httpClient;
+    private final TtlCache<Long, CrisisContacts> cache = new TtlCache<>(java.time.Duration.ofHours(6).toMillis());
     private AnthropicClient client;
     private boolean available = false;
 
@@ -61,6 +62,10 @@ public class CrisisContactService {
     }
 
     public CrisisContacts getContacts(Long crisisId) {
+        return cache.get(crisisId, () -> loadContacts(crisisId));
+    }
+
+    private CrisisContacts loadContacts(Long crisisId) {
         Crisis crisis = crisisRepository.findById(crisisId)
                 .orElseThrow(() -> new EntityNotFoundException("Crisis not found: " + crisisId));
 

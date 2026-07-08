@@ -26,6 +26,10 @@ public class AiCrisisAnalyzerService {
     private static final Logger log = LoggerFactory.getLogger(AiCrisisAnalyzerService.class);
 
     private final ObjectMapper objectMapper;
+    private final TtlCache<CrisisBriefRequest, CrisisBriefResponse> briefCache =
+            new TtlCache<>(java.time.Duration.ofHours(24).toMillis());
+    private final TtlCache<HelpRequestBriefRequest, HelpRequestBriefResponse> helpRequestBriefCache =
+            new TtlCache<>(java.time.Duration.ofHours(24).toMillis());
     private AnthropicClient client;
     private boolean available = false;
 
@@ -56,6 +60,10 @@ public class AiCrisisAnalyzerService {
     // ── Crisis brief (AI-powered detail page) ────────────────────────────────
 
     public CrisisBriefResponse generateBrief(CrisisBriefRequest req) {
+        return briefCache.get(req, () -> doGenerateBrief(req));
+    }
+
+    private CrisisBriefResponse doGenerateBrief(CrisisBriefRequest req) {
         if (available) {
             try {
                 MessageCreateParams params = MessageCreateParams.builder()
@@ -156,6 +164,10 @@ public class AiCrisisAnalyzerService {
     // ── Help-request brief (volunteer-facing detail page) ─────────────────────
 
     public HelpRequestBriefResponse generateHelpRequestBrief(HelpRequestBriefRequest req) {
+        return helpRequestBriefCache.get(req, () -> doGenerateHelpRequestBrief(req));
+    }
+
+    private HelpRequestBriefResponse doGenerateHelpRequestBrief(HelpRequestBriefRequest req) {
         if (available) {
             try {
                 MessageCreateParams params = MessageCreateParams.builder()

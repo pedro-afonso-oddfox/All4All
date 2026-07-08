@@ -10,7 +10,7 @@ export async function POST(req: Request) {
     }
 
     const stream = client.messages.stream({
-      model: 'claude-opus-4-8',
+      model: 'claude-haiku-4-5-20251001',
       max_tokens: 1024,
       system:
         'You are a humanitarian coordination assistant. Extract structured fields from crisis help request descriptions. Always call the draft_help_request tool.',
