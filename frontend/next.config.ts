@@ -13,7 +13,7 @@ const securityHeaders = [
       "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
       "font-src 'self' https://fonts.gstatic.com",
       "img-src 'self' data: https:",
-      "connect-src 'self' http://localhost:8080 https://api.allforall.help https://allforall-vrrt.onrender.com https://ip-api.com",
+      "connect-src 'self' http://localhost:8080 https://api.allforall.help https://allforall-vrrt.onrender.com https://ipwho.is",
     ].join("; "),
   },
 ];

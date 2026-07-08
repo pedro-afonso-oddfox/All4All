@@ -169,9 +169,9 @@ function HomeInner() {
   }, []);
 
   useEffect(() => {
-    fetch('https://ip-api.com/json?fields=lat,lon,status')
+    fetch('https://ipwho.is/')
       .then((r) => r.json())
-      .then((d) => { if (d.status === 'success') setUserLocation({ lat: d.lat, lng: d.lon }); })
+      .then((d) => { if (d.success) setUserLocation({ lat: d.latitude, lng: d.longitude }); })
       .catch(() => {});
   }, []);
 
