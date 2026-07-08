@@ -18,6 +18,7 @@ allforall:
     api-key: ${RESEND_API_KEY:}
   email:
     from: ${EMAIL_FROM:notifications@allforall.help}
+    reply-to: ${EMAIL_REPLY_TO:allforall.help.community@gmail.com}
   app:
     frontend-url: ${FRONTEND_URL:http://localhost:3000}
 

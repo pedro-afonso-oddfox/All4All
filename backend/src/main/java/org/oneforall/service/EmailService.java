@@ -32,6 +32,7 @@ public class EmailService {
     private final HttpClient httpClient;
     private final String apiKey;
     private final String fromAddress;
+    private final String replyToAddress;
     private final String devRecipient;
     private final String frontendUrl;
     private final boolean available;
@@ -41,11 +42,13 @@ public class EmailService {
             ObjectMapper objectMapper,
             @Value("${allforall.resend.api-key:}") String configuredKey,
             @Value("${allforall.email.from:notifications@allforall.help}") String fromAddress,
+            @Value("${allforall.email.reply-to:}") String replyToAddress,
             @Value("${allforall.email.dev-recipient:}") String devRecipient,
             @Value("${allforall.app.frontend-url:https://allforall.help}") String frontendUrl) {
         this.contactService = contactService;
         this.objectMapper = objectMapper;
         this.fromAddress = fromAddress;
+        this.replyToAddress = replyToAddress != null && !replyToAddress.isBlank() ? replyToAddress : null;
         this.devRecipient = devRecipient != null && !devRecipient.isBlank() ? devRecipient : null;
         this.frontendUrl = frontendUrl != null && !frontendUrl.isBlank() ? frontendUrl : "https://allforall.help";
         this.httpClient = HttpClient.newBuilder()
@@ -212,11 +215,13 @@ public class EmailService {
 
     private void send(String to, String subject, String html) {
         try {
-            String body = objectMapper.writeValueAsString(Map.of(
+            Map<String, Object> payload = new java.util.HashMap<>(Map.of(
                     "from", fromAddress,
                     "to", List.of(to),
                     "subject", subject,
                     "html", html));
+            if (replyToAddress != null) payload.put("reply_to", List.of(replyToAddress));
+            String body = objectMapper.writeValueAsString(payload);
             HttpRequest req = HttpRequest.newBuilder()
                     .uri(URI.create("https://api.resend.com/emails"))
                     .timeout(Duration.ofSeconds(10))
