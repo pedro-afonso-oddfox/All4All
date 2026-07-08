@@ -137,8 +137,22 @@ function HomeInner() {
             summary: ev.summary ?? null,
           }));
 
-        if (liveEvents.length > 0) {
-          const coords = await aiGeocodeEvents(liveEvents);
+        // Tracked crises are entered with a country/city in `location` but not always
+        // lat/lng — reuse the same AI geocoder that backfills coordinates for live
+        // events so these still get a pin (approximate center of the named place).
+        const trackedNeedingGeocode = c
+          .filter((cr) => cr.status === 'ACTIVE' && (cr.latitude == null || cr.longitude == null) && cr.location)
+          .map((cr) => ({
+            id: `c-${cr.id}`,
+            headline: cr.name,
+            location: cr.location,
+            summary: cr.description ?? null,
+          }));
+
+        const toGeocode = [...liveEvents, ...trackedNeedingGeocode];
+
+        if (toGeocode.length > 0) {
+          const coords = await aiGeocodeEvents(toGeocode);
           if (coords.size > 0) {
             setGeocodeMap((prev) => {
               const next = new Map(prev);
@@ -165,11 +179,22 @@ function HomeInner() {
 
   const globePoints = useMemo<GlobePoint[]>(() => {
     const tracked = crises
-      .filter((c) => c.status === 'ACTIVE' && c.latitude != null && c.longitude != null)
-      .map((c): GlobePoint => ({
-        id: `c-${c.id}`, lat: c.latitude!, lng: c.longitude!,
-        name: c.name, severity: c.severity, type: c.type, location: c.location,
-      }));
+      .filter((c) => c.status === 'ACTIVE')
+      .map((c): GlobePoint | null => {
+        if (c.latitude != null && c.longitude != null) {
+          return {
+            id: `c-${c.id}`, lat: c.latitude, lng: c.longitude,
+            name: c.name, severity: c.severity, type: c.type, location: c.location,
+          };
+        }
+        const geo = geocodeMap.get(`c-${c.id}`);
+        if (!geo) return null;
+        return {
+          id: `c-${c.id}`, lat: geo.lat, lng: geo.lng,
+          name: c.name, severity: c.severity, type: c.type, location: c.location,
+        };
+      })
+      .filter((p): p is GlobePoint => p != null);
 
     const live = events
       .filter((e) => e.relatedCrisisId == null && geocodeMap.has(String(e.id)))
@@ -189,7 +214,7 @@ function HomeInner() {
     ...crises.filter((c) => c.status === 'ACTIVE').map((c): ListItem => ({
       id: `c-${c.id}`, kind: 'tracked', name: c.name, severity: c.severity,
       type: c.type, location: c.location ?? null,
-      hasCoords: c.latitude != null && c.longitude != null, crisis: c,
+      hasCoords: (c.latitude != null && c.longitude != null) || geocodeMap.has(`c-${c.id}`), crisis: c,
     })),
     ...events.filter((e) => e.relatedCrisisId == null).map((e): ListItem => ({
       id: `e-${e.id}`, kind: 'live', name: e.headline, severity: e.severity ?? 'LOW',

@@ -80,7 +80,7 @@ export default function TermsPage() {
         {' · '}
         <Link href="/transparency" className="hover:text-gray-600">Transparency Report</Link>
         {' · '}
-        <a href="mailto:hello@alfforall.help" className="hover:text-gray-600">hello@alfforall.help</a>
+        <a href="mailto:hello@allforall.help" className="hover:text-gray-600">hello@allforall.help</a>
       </div>
     </div>
   );

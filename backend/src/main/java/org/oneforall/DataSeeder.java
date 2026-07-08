@@ -90,15 +90,15 @@ public class DataSeeder implements CommandLineRunner {
         log.info("Seeding sample data...");
 
         // ── Users ───────────────────────────────────────────────────────────
-        user("admin@alfforall.help", "Admin User", Role.ADMIN);
-        User coordinator = user("coord@alfforall.help", "Sarah Coordinator", Role.COORDINATOR);
+        user("admin@allforall.help", "Admin User", Role.ADMIN);
+        User coordinator = user("coord@allforall.help", "Sarah Coordinator", Role.COORDINATOR);
         User providerUser1 = user("drjones@medrelief.org", "Dr. Alice Jones", Role.PROVIDER);
         User providerUser2 = user("rescue@team.org", "Bob Rescue", Role.PROVIDER);
         User requester = user("requester@ngo.org", "NGO Field Manager", Role.REQUESTER);
         User donor = user("donor@generous.org", "Generous Donor", Role.DONOR);
 
         // ── Dev provider (survives restarts — log in at any time with password123) ──
-        String devProviderEmail = (devEmail != null && !devEmail.isBlank()) ? devEmail : "dev@alfforall.help";
+        String devProviderEmail = (devEmail != null && !devEmail.isBlank()) ? devEmail : "dev@allforall.help";
         User devUser = user(devProviderEmail, "Dev Provider", Role.PROVIDER);
         provider(devUser, "Dev Provider",
                 Set.of(NeedCategory.MEDICAL, NeedCategory.LOGISTICS),

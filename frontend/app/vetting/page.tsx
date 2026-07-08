@@ -110,7 +110,7 @@ export default function VettingPage() {
         <h2 className="text-base font-bold text-teal-900 mb-1">Are you an organisation wanting verification?</h2>
         <p className="text-sm text-teal-800">
           Email us at{' '}
-          <a href="mailto:verify@alfforall.help" className="underline">verify@alfforall.help</a>{' '}
+          <a href="mailto:verify@allforall.help" className="underline">verify@allforall.help</a>{' '}
           with your registration number and we'll begin the verification process.
           Platform verification is free; Partner verification requires confirmation from an eligible partner body.
         </p>

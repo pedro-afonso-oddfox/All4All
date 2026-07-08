@@ -7,7 +7,7 @@ import { AuthProvider } from "@/contexts/AuthContext";
 
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
 
-const SITE_URL = "https://alfforall.help";
+const SITE_URL = "https://allforall.help";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -60,7 +60,7 @@ const orgSchema = {
     "AI-powered crisis coordination platform connecting professionals, resources and donors with communities in need.",
   contactPoint: {
     "@type": "ContactPoint",
-    email: "hello@alfforall.help",
+    email: "hello@allforall.help",
     contactType: "customer support",
   },
 };
@@ -110,8 +110,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 <div>
                   <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">Contact</p>
                   <ul className="space-y-1.5 text-xs">
-                    <li><a href="mailto:hello@alfforall.help" className="text-gray-500 hover:text-teal-600 transition-colors">hello@alfforall.help</a></li>
-                    <li><a href="https://alfforall.help" className="text-gray-500 hover:text-teal-600 transition-colors">alfforall.help</a></li>
+                    <li><a href="mailto:hello@allforall.help" className="text-gray-500 hover:text-teal-600 transition-colors">hello@allforall.help</a></li>
+                    <li><a href="https://allforall.help" className="text-gray-500 hover:text-teal-600 transition-colors">allforall.help</a></li>
                   </ul>
                   <div className="mt-3 px-2.5 py-1.5 bg-amber-50 border border-amber-200 rounded-lg">
                     <p className="text-xs text-amber-800 font-semibold">0% platform fee</p>
