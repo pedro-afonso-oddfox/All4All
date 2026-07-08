@@ -219,7 +219,8 @@ public class EmailService {
                     "from", fromAddress,
                     "to", List.of(to),
                     "subject", subject,
-                    "html", html));
+                    "html", html,
+                    "text", toPlainText(html)));
             if (replyToAddress != null) payload.put("reply_to", List.of(replyToAddress));
             String body = objectMapper.writeValueAsString(payload);
             HttpRequest req = HttpRequest.newBuilder()
@@ -720,5 +721,34 @@ public class EmailService {
     private String esc(String s) {
         if (s == null) return "";
         return s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\"", "&quot;");
+    }
+
+    /** Derives a readable plain-text alternative from an email's HTML — mail providers score
+     *  multipart (HTML + text) messages as meaningfully less spam-like than HTML-only ones. */
+    private String toPlainText(String html) {
+        String withBreaks = html
+                .replaceAll("(?is)<br\\s*/?>", "\n")
+                .replaceAll("(?is)</p>", "\n\n")
+                .replaceAll("(?is)</div>", "\n")
+                .replaceAll("(?is)</h[1-6]>", "\n\n")
+                .replaceAll("(?is)</li>", "\n");
+        String stripped = withBreaks.replaceAll("(?is)<[^>]+>", "");
+
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile("&#(\\d+);").matcher(stripped);
+        StringBuilder sb = new StringBuilder();
+        while (m.find()) {
+            m.appendReplacement(sb, java.util.regex.Matcher.quoteReplacement(
+                    new String(Character.toChars(Integer.parseInt(m.group(1))))));
+        }
+        m.appendTail(sb);
+
+        return sb.toString()
+                .replace("&nbsp;", " ").replace("&mdash;", "—").replace("&middot;", "·")
+                .replace("&rdquo;", "”").replace("&ldquo;", "“").replace("&copy;", "©")
+                .replace("&amp;", "&").replace("&lt;", "<").replace("&gt;", ">").replace("&quot;", "\"")
+                .replaceAll("[ \\t]+", " ")
+                .replaceAll("\\n[ \\t]+", "\n")
+                .replaceAll("\\n{3,}", "\n\n")
+                .trim();
     }
 }
