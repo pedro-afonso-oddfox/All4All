@@ -62,7 +62,7 @@ export default function Navbar() {
 
         {/* Desktop nav */}
         <div className="hidden md:flex items-center gap-5 text-sm font-medium">
-          <Link href="/" className="text-gray-600 hover:text-teal-600 transition-colors">Crises</Link>
+          <Link href="/explore" className="text-gray-600 hover:text-teal-600 transition-colors">Crises</Link>
           <Link href="/help-requests" className="text-gray-600 hover:text-teal-600 transition-colors">Help Requests</Link>
           {isAuthenticated && (
             <Link href="/dashboard" className="text-gray-600 hover:text-teal-600 transition-colors">Dashboard</Link>
@@ -160,7 +160,7 @@ export default function Navbar() {
         onClick={(e) => e.stopPropagation()}
       >
         <div className="p-4 space-y-1">
-          <Link href="/" onClick={() => setMobileOpen(false)}
+          <Link href="/explore" onClick={() => setMobileOpen(false)}
             className="flex items-center min-h-11 px-2 rounded-lg text-gray-700 hover:bg-gray-50 transition-colors">
             Crises
           </Link>

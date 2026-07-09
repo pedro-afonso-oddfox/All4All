@@ -198,7 +198,7 @@ function DonatePageInner() {
   return (
     <div className="max-w-2xl mx-auto px-4 py-8">
       <button
-        onClick={() => router.push('/')}
+        onClick={() => router.push('/explore')}
         className="text-sm text-gray-500 hover:text-teal-600 mb-4 inline-flex items-center gap-1 transition-colors"
       >
         ← Back to feed

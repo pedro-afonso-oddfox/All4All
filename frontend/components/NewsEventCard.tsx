@@ -28,8 +28,8 @@ export default function NewsEventCard({ event, isNew }: Props) {
   const router = useRouter();
 
   const exploreHref = event.relatedCrisisId != null
-    ? `/?select=c-${event.relatedCrisisId}`
-    : '/';
+    ? `/explore?select=c-${event.relatedCrisisId}`
+    : '/explore';
 
   function openDonate(e: React.MouseEvent) {
     e.stopPropagation();

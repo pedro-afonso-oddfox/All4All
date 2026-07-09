@@ -163,7 +163,7 @@ export default function DashboardPage() {
           <p className="text-2xl mb-1">💛</p>
           <p className="text-sm font-semibold text-amber-700">Donate</p>
         </Link>
-        <Link href="/"
+        <Link href="/explore"
           className="bg-blue-50 border border-blue-200 rounded-xl p-4 text-center hover:bg-blue-100 transition-colors">
           <p className="text-2xl mb-1">📡</p>
           <p className="text-sm font-semibold text-blue-700">Current Crises</p>

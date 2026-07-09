@@ -50,7 +50,7 @@ export default function CrisisCard({ crisis }: { crisis: Crisis }) {
       {/* Location pin — links to Explore with this crisis pre-selected */}
       {crisis.location && (
         <Link
-          href={`/?select=c-${crisis.id}`}
+          href={`/explore?select=c-${crisis.id}`}
           onClick={(e) => e.stopPropagation()}
           className="inline-flex items-center gap-1 text-xs text-gray-400 hover:text-teal-600 hover:underline mb-2 transition-colors"
         >

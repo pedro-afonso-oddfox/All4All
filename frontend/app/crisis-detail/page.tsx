@@ -166,7 +166,7 @@ function CrisisDetailInner() {
   const crisisId = isCrisis ? data.crisis.id          : data.event.relatedCrisisId;
   const sourceUrl = isCrisis ? null                   : data.event.sourceUrl;
 
-  const exploreHref = crisisId ? `/?select=c-${crisisId}` : '/';
+  const exploreHref = crisisId ? `/explore?select=c-${crisisId}` : '/explore';
 
   function goDonate() {
     const params = new URLSearchParams();
@@ -193,7 +193,7 @@ function CrisisDetailInner() {
     <div className="max-w-4xl mx-auto px-4 py-8">
       {/* Back to feed */}
       <button
-        onClick={() => router.push('/')}
+        onClick={() => router.push('/explore')}
         className="text-sm text-gray-500 hover:text-teal-600 mb-6 inline-flex items-center gap-1 transition-colors"
       >
         ← Back to feed

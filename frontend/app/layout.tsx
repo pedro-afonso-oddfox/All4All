@@ -13,10 +13,10 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
     template: "%s — AllForAll",
-    default: "AllForAll — Real-time Crisis Coordination",
+    default: "AllForAll — Connect People Who Can Help With People Who Need It",
   },
   description:
-    "AI-powered platform connecting professionals, resources and donors with communities in crisis. Join crisis response teams worldwide.",
+    "AllForAll connects skilled people, resources and donors with verified crisis needs in real time, matched by AI. Not another donation platform — the connection infrastructure for crisis response.",
   keywords: [
     "crisis response", "humanitarian aid", "disaster relief",
     "volunteers", "NGO", "donation", "emergency coordination",
@@ -25,9 +25,9 @@ export const metadata: Metadata = {
     type: "website",
     siteName: "AllForAll",
     url: SITE_URL,
-    title: "AllForAll — Real-time Crisis Coordination",
+    title: "AllForAll — Connect People Who Can Help With People Who Need It",
     description:
-      "AI-powered platform connecting professionals, resources and donors with communities in crisis.",
+      "AllForAll connects skilled people, resources and donors with verified crisis needs in real time, matched by AI.",
     images: [
       {
         url: "/og-default.png",
@@ -39,9 +39,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "AllForAll — Real-time Crisis Coordination",
+    title: "AllForAll — Connect People Who Can Help With People Who Need It",
     description:
-      "AI-powered platform connecting professionals, resources and donors with communities in crisis.",
+      "AllForAll connects skilled people, resources and donors with verified crisis needs in real time, matched by AI.",
     images: ["/og-default.png"],
   },
   robots: {
@@ -57,7 +57,7 @@ const orgSchema = {
   name: "AllForAll",
   url: SITE_URL,
   description:
-    "AI-powered crisis coordination platform connecting professionals, resources and donors with communities in need.",
+    "AllForAll connects skilled people, resources and donors with verified crisis needs in real time, matched by AI.",
   contactPoint: {
     "@type": "ContactPoint",
     email: "hello@allforall.help",
@@ -85,13 +85,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 <div>
                   <p className="text-sm font-bold text-gray-900 mb-2">AllForAll</p>
                   <p className="text-xs text-gray-400 max-w-xs">
-                    AI-powered crisis coordination — connecting professionals, resources and donors with communities in need.
+                    The connection infrastructure for crisis response — matching skills, resources and donations with verified needs, in real time.
                   </p>
                 </div>
                 <div>
                   <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">Platform</p>
                   <ul className="space-y-1.5 text-xs">
-                    <li><a href="/" className="text-gray-500 hover:text-teal-600 transition-colors">Active Crises</a></li>
+                    <li><a href="/explore" className="text-gray-500 hover:text-teal-600 transition-colors">Active Crises</a></li>
                     <li><a href="/help-requests" className="text-gray-500 hover:text-teal-600 transition-colors">Help Requests</a></li>
                     <li><a href="/donate" className="text-gray-500 hover:text-teal-600 transition-colors">Donate</a></li>
                   </ul>
