@@ -28,6 +28,16 @@ public final class NewsDtos {
             String currentResponse,
             String howToHelp) {}
 
+    /** Fast, cheap bullet-point version of {@link CrisisBriefResponse} — the default view;
+     *  the full prose report is only generated on demand. */
+    public record CrisisBriefSummary(
+            List<String> situationOverview,
+            List<String> humanitarianImpact,
+            List<String> urgentNeeds,
+            List<String> backgroundContext,
+            List<String> currentResponse,
+            List<String> howToHelp) {}
+
     /** Input to the AI help-request-brief endpoint — comes from the help request record. */
     public record HelpRequestBriefRequest(
             String title,
@@ -66,6 +76,14 @@ public final class NewsDtos {
             String fieldConditions,
             String howToPrepare,
             String impact) {}
+
+    /** Fast, cheap bullet-point version of {@link HelpRequestBriefResponse}. */
+    public record HelpRequestBriefSummary(
+            List<String> roleOverview,
+            List<String> skillsRequired,
+            List<String> fieldConditions,
+            List<String> howToPrepare,
+            List<String> impact) {}
 
     /** Structured result returned by Claude after analyzing a news article. */
     public record AiCrisisAnalysis(

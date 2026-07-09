@@ -9,8 +9,10 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import org.oneforall.dto.NewsDtos.AiCrisisAnalysis;
 import org.oneforall.dto.NewsDtos.CrisisBriefRequest;
 import org.oneforall.dto.NewsDtos.CrisisBriefResponse;
+import org.oneforall.dto.NewsDtos.CrisisBriefSummary;
 import org.oneforall.dto.NewsDtos.HelpRequestBriefRequest;
 import org.oneforall.dto.NewsDtos.HelpRequestBriefResponse;
+import org.oneforall.dto.NewsDtos.HelpRequestBriefSummary;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -29,6 +31,10 @@ public class AiCrisisAnalyzerService {
     private final TtlCache<CrisisBriefRequest, CrisisBriefResponse> briefCache =
             new TtlCache<>(java.time.Duration.ofHours(24).toMillis());
     private final TtlCache<HelpRequestBriefRequest, HelpRequestBriefResponse> helpRequestBriefCache =
+            new TtlCache<>(java.time.Duration.ofHours(24).toMillis());
+    private final TtlCache<CrisisBriefRequest, CrisisBriefSummary> briefSummaryCache =
+            new TtlCache<>(java.time.Duration.ofHours(24).toMillis());
+    private final TtlCache<HelpRequestBriefRequest, HelpRequestBriefSummary> helpRequestBriefSummaryCache =
             new TtlCache<>(java.time.Duration.ofHours(24).toMillis());
     private AnthropicClient client;
     private boolean available = false;
@@ -161,6 +167,98 @@ public class AiCrisisAnalyzerService {
                 req.sourceUrl() != null ? req.sourceUrl() : "—");
     }
 
+    // ── Crisis brief summary (fast bullets — default view; full report is on-demand) ──
+
+    public CrisisBriefSummary generateBriefSummary(CrisisBriefRequest req) {
+        return briefSummaryCache.get(req, () -> doGenerateBriefSummary(req));
+    }
+
+    private CrisisBriefSummary doGenerateBriefSummary(CrisisBriefRequest req) {
+        if (available) {
+            try {
+                MessageCreateParams params = MessageCreateParams.builder()
+                        .model(Model.of("claude-haiku-4-5-20251001"))
+                        .maxTokens(1024L)
+                        .addUserMessage(buildBriefSummaryPrompt(req))
+                        .build();
+
+                Message response = client.messages().create(params);
+                String text = response.content().stream()
+                        .flatMap(block -> block.text().stream())
+                        .map(tb -> tb.text())
+                        .collect(Collectors.joining());
+
+                return objectMapper.readValue(extractJson(text), CrisisBriefSummary.class);
+            } catch (Exception e) {
+                log.warn("Brief summary generation failed for '{}': {}", req.name(), e.getMessage());
+            }
+        }
+        return fallbackBriefSummary(req);
+    }
+
+    private CrisisBriefSummary fallbackBriefSummary(CrisisBriefRequest req) {
+        CrisisBriefResponse full = fallbackBrief(req);
+        return new CrisisBriefSummary(
+                List.of(full.situationOverview()),
+                List.of(full.humanitarianImpact()),
+                List.of(full.urgentNeeds()),
+                List.of(full.backgroundContext()),
+                List.of(full.currentResponse()),
+                List.of(full.howToHelp()));
+    }
+
+    private String buildBriefSummaryPrompt(CrisisBriefRequest req) {
+        String resources = (req.resourcesNeeded() != null && !req.resourcesNeeded().isEmpty())
+                ? String.join(", ", req.resourcesNeeded()) : "not specified";
+        String professions = (req.professionsNeeded() != null && !req.professionsNeeded().isEmpty())
+                ? String.join(", ", req.professionsNeeded()) : "not specified";
+        String affected = req.estimatedAffected() > 0
+                ? String.format("%,d", req.estimatedAffected()) + " people" : "unknown";
+        String desc = (req.description() != null && !req.description().isBlank()) ? req.description() : "—";
+        String summary = (req.summary() != null && !req.summary().isBlank()) ? req.summary() : "—";
+        String location = (req.location() != null && !req.location().isBlank()) ? req.location() : "unknown";
+
+        return """
+                You are a humanitarian aid analyst for AllForAll. Produce a FAST, SCANNABLE bullet-point \
+                summary of this crisis — not prose. A donor should grasp the whole thing in 15 seconds.
+
+                === CRISIS DATA ===
+                Name:              %s
+                Type:              %s
+                Severity:          %s
+                Location:          %s
+                Description:       %s
+                News summary:      %s
+                Known resources needed:   %s
+                Known professions needed: %s
+                Estimated affected:       %s
+
+                === YOUR TASK ===
+                For each of the 6 sections below, write 2-3 short bullet points. Each bullet: under 14 words, \
+                a plain factual statement, no trailing punctuation, no filler ("Additionally", "It is important to note").
+                Use your own knowledge of the crisis type/region to fill gaps — do not just repeat "not specified".
+
+                1. situationOverview — what's happening and where
+                2. humanitarianImpact — who / how many are affected
+                3. urgentNeeds — top specific resources or skills needed right now
+                4. backgroundContext — why this is happening (1-2 bullets max)
+                5. currentResponse — who is responding on the ground
+                6. howToHelp — concrete actions a donor or volunteer can take
+
+                Respond ONLY with a valid JSON object — no markdown fences, no preamble:
+                {
+                  "situationOverview": ["...", "..."],
+                  "humanitarianImpact": ["...", "..."],
+                  "urgentNeeds": ["...", "..."],
+                  "backgroundContext": ["...", "..."],
+                  "currentResponse": ["...", "..."],
+                  "howToHelp": ["...", "..."]
+                }
+                """.formatted(
+                req.name(), req.crisisType(), req.severity(), location,
+                desc, summary, resources, professions, affected);
+    }
+
     // ── Help-request brief (volunteer-facing detail page) ─────────────────────
 
     public HelpRequestBriefResponse generateHelpRequestBrief(HelpRequestBriefRequest req) {
@@ -242,6 +340,94 @@ public class AiCrisisAnalyzerService {
                   "fieldConditions": "...",
                   "howToPrepare": "...",
                   "impact": "..."
+                }
+                """.formatted(
+                req.title(),
+                req.description() != null && !req.description().isBlank() ? req.description() : "—",
+                req.category(),
+                req.urgency(),
+                req.location() != null && !req.location().isBlank() ? req.location() : "unknown",
+                skills,
+                req.quantityNeeded(), req.quantityFulfilled(), remaining,
+                req.crisisName() != null ? req.crisisName() : "—",
+                req.crisisType() != null ? req.crisisType() : "—");
+    }
+
+    // ── Help-request brief summary (fast bullets — default view) ──────────────
+
+    public HelpRequestBriefSummary generateHelpRequestBriefSummary(HelpRequestBriefRequest req) {
+        return helpRequestBriefSummaryCache.get(req, () -> doGenerateHelpRequestBriefSummary(req));
+    }
+
+    private HelpRequestBriefSummary doGenerateHelpRequestBriefSummary(HelpRequestBriefRequest req) {
+        if (available) {
+            try {
+                MessageCreateParams params = MessageCreateParams.builder()
+                        .model(Model.of("claude-haiku-4-5-20251001"))
+                        .maxTokens(768L)
+                        .addUserMessage(buildHelpRequestBriefSummaryPrompt(req))
+                        .build();
+
+                Message response = client.messages().create(params);
+                String text = response.content().stream()
+                        .flatMap(block -> block.text().stream())
+                        .map(tb -> tb.text())
+                        .collect(Collectors.joining());
+
+                return objectMapper.readValue(extractJson(text), HelpRequestBriefSummary.class);
+            } catch (Exception e) {
+                log.warn("Help-request brief summary failed for '{}': {}", req.title(), e.getMessage());
+            }
+        }
+        return fallbackHelpRequestBriefSummary(req);
+    }
+
+    private HelpRequestBriefSummary fallbackHelpRequestBriefSummary(HelpRequestBriefRequest req) {
+        HelpRequestBriefResponse full = fallbackHelpRequestBrief(req);
+        return new HelpRequestBriefSummary(
+                List.of(full.roleOverview()),
+                List.of(full.skillsRequired()),
+                List.of(full.fieldConditions()),
+                List.of(full.howToPrepare()),
+                List.of(full.impact()));
+    }
+
+    private String buildHelpRequestBriefSummaryPrompt(HelpRequestBriefRequest req) {
+        String skills = (req.requiredSkills() != null && !req.requiredSkills().isEmpty())
+                ? String.join(", ", req.requiredSkills()) : "not specified";
+        int remaining = req.quantityNeeded() - req.quantityFulfilled();
+
+        return """
+                You are a humanitarian deployment advisor for AllForAll. Produce a FAST, SCANNABLE bullet-point \
+                brief for a volunteer deciding whether to apply — not prose. Readable in 15 seconds.
+
+                === HELP REQUEST DATA ===
+                Title:           %s
+                Description:     %s
+                Category:        %s
+                Urgency:         %s
+                Location:        %s
+                Required skills: %s
+                Positions:       %d needed, %d filled, %d still open
+                Crisis:          %s (%s)
+
+                === YOUR TASK ===
+                For each of the 5 sections below, write 2-3 short bullet points. Each bullet: under 14 words, \
+                a plain factual statement, no trailing punctuation, no filler words.
+
+                1. roleOverview — what this role involves day-to-day
+                2. skillsRequired — specific sub-skills/certifications, beyond the listed tags
+                3. fieldConditions — climate, security, infrastructure to expect (be honest)
+                4. howToPrepare — concrete steps before applying/deploying
+                5. impact — specific difference filling this role makes
+
+                Respond ONLY with a valid JSON object — no markdown fences, no preamble:
+                {
+                  "roleOverview": ["...", "..."],
+                  "skillsRequired": ["...", "..."],
+                  "fieldConditions": ["...", "..."],
+                  "howToPrepare": ["...", "..."],
+                  "impact": ["...", "..."]
                 }
                 """.formatted(
                 req.title(),

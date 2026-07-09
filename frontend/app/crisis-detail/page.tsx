@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { crises as crisesApi } from '@/lib/api';
 import type { Crisis, NewsEvent } from '@/lib/types';
+import AiReportModal from '@/components/AiReportModal';
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -11,7 +12,16 @@ type DetailSource =
   | { source: 'crisis'; crisis: Crisis }
   | { source: 'event';  event: NewsEvent };
 
-interface AiBrief {
+interface AiBriefSummary {
+  situationOverview:  string[];
+  humanitarianImpact: string[];
+  urgentNeeds:        string[];
+  backgroundContext:  string[];
+  currentResponse:    string[];
+  howToHelp:          string[];
+}
+
+interface AiBriefFull {
   situationOverview:  string;
   humanitarianImpact: string;
   urgentNeeds:        string;
@@ -32,7 +42,7 @@ const TYPE_EMOJI: Record<string, string> = {
   FAMINE: '🌾', POLITICAL_INSTABILITY: '🏛️', OTHER: '🚨',
 };
 
-const SECTIONS: { key: keyof AiBrief; label: string; icon: string }[] = [
+const SECTIONS: { key: keyof AiBriefSummary; label: string; icon: string }[] = [
   { key: 'situationOverview',  label: 'Situation Overview',   icon: '📋' },
   { key: 'humanitarianImpact', label: 'Humanitarian Impact',  icon: '👥' },
   { key: 'urgentNeeds',        label: 'Urgent Needs',         icon: '🚨' },
@@ -47,9 +57,12 @@ function CrisisDetailInner() {
   const router = useRouter();
   const sp = useSearchParams();
   const [data, setData]     = useState<DetailSource | null>(null);
-  const [brief, setBrief]   = useState<AiBrief | null>(null);
+  const [brief, setBrief]   = useState<AiBriefSummary | null>(null);
   const [loading, setLoading] = useState(true);
   const [, setError]        = useState<string | null>(null);
+  const [fullBrief, setFullBrief]     = useState<AiBriefFull | null>(null);
+  const [fullLoading, setFullLoading] = useState(false);
+  const [showFullModal, setShowFullModal] = useState(false);
 
   useEffect(() => {
     const crisisId = sp.get('crisisId');
@@ -79,39 +92,41 @@ function CrisisDetailInner() {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  function buildBriefRequestBody(src: DetailSource) {
+    return src.source === 'crisis'
+      ? {
+          name:               src.crisis.name,
+          crisisType:         src.crisis.type,
+          severity:           src.crisis.severity,
+          location:           src.crisis.location,
+          description:        src.crisis.description,
+          summary:            null,
+          resourcesNeeded:    [],
+          professionsNeeded:  [],
+          estimatedAffected:  0,
+          sourceUrl:          null,
+        }
+      : {
+          name:               src.event.headline,
+          crisisType:         src.event.crisisType,
+          severity:           src.event.severity,
+          location:           src.event.location,
+          description:        null,
+          summary:            src.event.summary,
+          resourcesNeeded:    src.event.resourcesNeeded ?? [],
+          professionsNeeded:  src.event.professionsNeeded ?? [],
+          estimatedAffected:  src.event.estimatedAffected ?? 0,
+          sourceUrl:          src.event.sourceUrl,
+        };
+  }
+
   async function fetchBrief(src: DetailSource) {
     setLoading(true);
     setError(null);
     try {
-      const body = src.source === 'crisis'
-        ? {
-            name:               src.crisis.name,
-            crisisType:         src.crisis.type,
-            severity:           src.crisis.severity,
-            location:           src.crisis.location,
-            description:        src.crisis.description,
-            summary:            null,
-            resourcesNeeded:    [],
-            professionsNeeded:  [],
-            estimatedAffected:  0,
-            sourceUrl:          null,
-          }
-        : {
-            name:               src.event.headline,
-            crisisType:         src.event.crisisType,
-            severity:           src.event.severity,
-            location:           src.event.location,
-            description:        null,
-            summary:            src.event.summary,
-            resourcesNeeded:    src.event.resourcesNeeded ?? [],
-            professionsNeeded:  src.event.professionsNeeded ?? [],
-            estimatedAffected:  src.event.estimatedAffected ?? 0,
-            sourceUrl:          src.event.sourceUrl,
-          };
-
       const res = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:8080'}/api/ai/crisis-brief`,
-        { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }
+        `${process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:8080'}/api/ai/crisis-brief-summary`,
+        { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(buildBriefRequestBody(src)) }
       );
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       setBrief(await res.json());
@@ -119,6 +134,25 @@ function CrisisDetailInner() {
       setError('AI brief unavailable — showing available data only.');
     } finally {
       setLoading(false);
+    }
+  }
+
+  async function openFullReport() {
+    if (fullBrief) { setShowFullModal(true); return; }
+    if (!data) return;
+    setFullLoading(true);
+    try {
+      const res = await fetch(
+        `${process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:8080'}/api/ai/crisis-brief`,
+        { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(buildBriefRequestBody(data)) }
+      );
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      setFullBrief(await res.json());
+      setShowFullModal(true);
+    } catch {
+      // leave fullBrief null — button falls back to its normal state, user can retry
+    } finally {
+      setFullLoading(false);
     }
   }
 
@@ -253,19 +287,46 @@ function CrisisDetailInner() {
               ))}
             </div>
           ) : brief ? (
-            // Only render cards that have content
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {SECTIONS.filter(({ key }) => !!brief[key]?.trim()).map(({ key, label, icon }) => (
-                <div key={key} className="bg-white rounded-xl border border-gray-200 p-5">
-                  <h3 className="text-sm font-semibold text-gray-500 uppercase tracking-wide mb-2 flex items-center gap-1.5">
-                    <span>{icon}</span> {label}
-                  </h3>
-                  <p className="text-sm text-gray-700 leading-relaxed">{brief[key]}</p>
-                </div>
-              ))}
-            </div>
+            <>
+              {/* Only render cards that have content */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {SECTIONS.filter(({ key }) => (brief[key]?.length ?? 0) > 0).map(({ key, label, icon }) => (
+                  <div key={key} className="bg-white rounded-xl border border-gray-200 p-5">
+                    <h3 className="text-sm font-semibold text-gray-500 uppercase tracking-wide mb-2 flex items-center gap-1.5">
+                      <span>{icon}</span> {label}
+                    </h3>
+                    <ul className="text-sm text-gray-700 leading-relaxed space-y-1 list-disc list-inside">
+                      {brief[key].map((bullet, i) => <li key={i}>{bullet}</li>)}
+                    </ul>
+                  </div>
+                ))}
+              </div>
+              <button
+                onClick={openFullReport}
+                disabled={fullLoading}
+                className="mt-4 text-sm font-semibold text-teal-600 hover:text-teal-700 inline-flex items-center gap-1.5 disabled:opacity-60"
+              >
+                {fullLoading ? (
+                  <>
+                    <span className="w-3 h-3 rounded-full border-2 border-teal-400 border-t-transparent animate-spin inline-block" />
+                    Loading full report…
+                  </>
+                ) : (
+                  <>📄 View Full AI Report</>
+                )}
+              </button>
+            </>
           ) : null}
         </>
+      )}
+
+      {showFullModal && fullBrief && (
+        <AiReportModal
+          title="Full AI Situation Report"
+          sections={SECTIONS.filter(({ key }) => !!fullBrief[key]?.trim())
+            .map(({ key, label, icon }) => ({ key, label, icon, content: fullBrief[key] }))}
+          onClose={() => setShowFullModal(false)}
+        />
       )}
 
       {/* Resources & professions tags (from live event) */}

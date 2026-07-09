@@ -8,10 +8,19 @@ import { useAuth } from '@/contexts/AuthContext';
 import type { HelpRequest, Application, Provider, Deployment, CrisisContacts, ContactOrganization } from '@/lib/types';
 import TrustBadge from '@/components/TrustBadge';
 import Breadcrumb from '@/components/Breadcrumb';
+import AiReportModal from '@/components/AiReportModal';
 
 // ── AI volunteer brief ────────────────────────────────────────────────────────
 
-interface HrBrief {
+interface HrBriefSummary {
+  roleOverview:    string[];
+  skillsRequired:  string[];
+  fieldConditions: string[];
+  howToPrepare:    string[];
+  impact:          string[];
+}
+
+interface HrBriefFull {
   roleOverview:    string;
   skillsRequired:  string;
   fieldConditions: string;
@@ -19,7 +28,7 @@ interface HrBrief {
   impact:          string;
 }
 
-const HR_SECTIONS: { key: keyof HrBrief; label: string; icon: string }[] = [
+const HR_SECTIONS: { key: keyof HrBriefSummary; label: string; icon: string }[] = [
   { key: 'roleOverview',    label: 'Role Overview',    icon: '📋' },
   { key: 'skillsRequired',  label: 'Skills Required',  icon: '🎯' },
   { key: 'fieldConditions', label: 'Field Conditions', icon: '🏕️' },
@@ -27,32 +36,56 @@ const HR_SECTIONS: { key: keyof HrBrief; label: string; icon: string }[] = [
   { key: 'impact',          label: 'Your Impact',      icon: '💙' },
 ];
 
+function buildHrBriefBody(req: HelpRequest) {
+  return {
+    title:           req.title,
+    description:     req.description,
+    category:        req.category,
+    urgency:         req.urgency,
+    location:        req.location,
+    requiredSkills:  req.requiredSkills ?? [],
+    quantityNeeded:  req.quantityNeeded,
+    quantityFulfilled: req.quantityFulfilled,
+    crisisName:      req.crisisName,
+    crisisType:      null,
+  };
+}
+
 function AiVolunteerBrief({ req }: { req: HelpRequest }) {
-  const [brief, setBrief]     = useState<HrBrief | null>(null);
+  const [brief, setBrief]     = useState<HrBriefSummary | null>(null);
   const [loading, setLoading] = useState(true);
+  const [fullBrief, setFullBrief]     = useState<HrBriefFull | null>(null);
+  const [fullLoading, setFullLoading] = useState(false);
+  const [showFullModal, setShowFullModal] = useState(false);
 
   useEffect(() => {
-    const body = {
-      title:           req.title,
-      description:     req.description,
-      category:        req.category,
-      urgency:         req.urgency,
-      location:        req.location,
-      requiredSkills:  req.requiredSkills ?? [],
-      quantityNeeded:  req.quantityNeeded,
-      quantityFulfilled: req.quantityFulfilled,
-      crisisName:      req.crisisName,
-      crisisType:      null,
-    };
     fetch(
-      `${process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:8080'}/api/ai/help-request-brief`,
-      { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }
+      `${process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:8080'}/api/ai/help-request-brief-summary`,
+      { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(buildHrBriefBody(req)) }
     )
       .then((r) => r.ok ? r.json() : null)
       .then((data) => setBrief(data))
       .catch(() => {})
       .finally(() => setLoading(false));
   }, [req.id]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  async function openFullReport() {
+    if (fullBrief) { setShowFullModal(true); return; }
+    setFullLoading(true);
+    try {
+      const res = await fetch(
+        `${process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:8080'}/api/ai/help-request-brief`,
+        { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(buildHrBriefBody(req)) }
+      );
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      setFullBrief(await res.json());
+      setShowFullModal(true);
+    } catch {
+      // leave fullBrief null — button falls back to its normal state, user can retry
+    } finally {
+      setFullLoading(false);
+    }
+  }
 
   if (!loading && !brief) return null;
 
@@ -79,17 +112,44 @@ function AiVolunteerBrief({ req }: { req: HelpRequest }) {
           ))}
         </div>
       ) : brief ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          {HR_SECTIONS.filter(({ key }) => !!brief[key]?.trim()).map(({ key, label, icon }) => (
-            <div key={key} className="bg-white rounded-xl border border-gray-200 p-4">
-              <h3 className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2 flex items-center gap-1.5">
-                <span>{icon}</span> {label}
-              </h3>
-              <p className="text-sm text-gray-700 leading-relaxed">{brief[key]}</p>
-            </div>
-          ))}
-        </div>
+        <>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            {HR_SECTIONS.filter(({ key }) => (brief[key]?.length ?? 0) > 0).map(({ key, label, icon }) => (
+              <div key={key} className="bg-white rounded-xl border border-gray-200 p-4">
+                <h3 className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2 flex items-center gap-1.5">
+                  <span>{icon}</span> {label}
+                </h3>
+                <ul className="text-sm text-gray-700 leading-relaxed space-y-1 list-disc list-inside">
+                  {brief[key].map((bullet, i) => <li key={i}>{bullet}</li>)}
+                </ul>
+              </div>
+            ))}
+          </div>
+          <button
+            onClick={openFullReport}
+            disabled={fullLoading}
+            className="mt-3 text-sm font-semibold text-teal-600 hover:text-teal-700 inline-flex items-center gap-1.5 disabled:opacity-60"
+          >
+            {fullLoading ? (
+              <>
+                <span className="w-3 h-3 rounded-full border-2 border-teal-400 border-t-transparent animate-spin inline-block" />
+                Loading full report…
+              </>
+            ) : (
+              <>📄 View Full AI Report</>
+            )}
+          </button>
+        </>
       ) : null}
+
+      {showFullModal && fullBrief && (
+        <AiReportModal
+          title="Full AI Volunteer Brief"
+          sections={HR_SECTIONS.filter(({ key }) => !!fullBrief[key]?.trim())
+            .map(({ key, label, icon }) => ({ key, label, icon, content: fullBrief[key] }))}
+          onClose={() => setShowFullModal(false)}
+        />
+      )}
     </div>
   );
 }

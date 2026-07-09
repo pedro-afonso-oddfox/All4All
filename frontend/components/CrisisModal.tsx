@@ -64,9 +64,19 @@ export default function CrisisModal({ selected, onClose }: Props) {
   const severity = isCrisis ? selected.crisis.severity : (selected.event.severity ?? 'LOW');
   const type     = isCrisis ? selected.crisis.type     : (selected.event.crisisType ?? 'OTHER');
   const location = isCrisis ? selected.crisis.location : selected.event.location;
-  const helpUrl  = isCrisis
-    ? `/help-requests?crisisId=${selected.crisis.id}`
-    : (selected.event.relatedCrisisId ? `/help-requests?crisisId=${selected.event.relatedCrisisId}` : '/help-requests');
+  const crisisId = isCrisis ? selected.crisis.id : (selected.event.relatedCrisisId ?? null);
+
+  function openOfferHelp() {
+    sessionStorage.setItem('offer-help-data', JSON.stringify({
+      crisisId,
+      crisisName: name,
+      crisisType: type ?? null,
+      severity:   severity ?? null,
+      location:   location ?? null,
+    }));
+    onClose();
+    router.push('/offer-help');
+  }
 
   function openDonate() {
     if (!selected) return;
@@ -227,13 +237,12 @@ export default function CrisisModal({ selected, onClose }: Props) {
               Source ↗
             </a>
           )}
-          <Link
-            href={helpUrl}
-            onClick={onClose}
+          <button
+            onClick={openOfferHelp}
             className="flex-1 text-center text-sm font-semibold bg-orange-500 hover:bg-orange-600 text-white py-2.5 rounded-xl transition-colors"
           >
             🙋 Offer Help
-          </Link>
+          </button>
           <button
             onClick={openDonate}
             className="flex-1 text-center text-sm font-semibold bg-amber-400 hover:bg-amber-300 text-slate-900 py-2.5 rounded-xl transition-colors"
