@@ -315,7 +315,7 @@ function HomeInner() {
       <CrisisModal selected={selected} onClose={clearSelected} />
 
       {/* ── View toggle header ── */}
-      <div className="max-w-7xl mx-auto px-4 pt-6 flex items-center justify-between">
+      <div className="max-w-7xl mx-auto px-4 pt-6 flex flex-col sm:flex-row sm:items-center gap-3 sm:justify-between">
         <div>
           <h2 className="text-2xl font-bold text-gray-900">Active Crises</h2>
           <p className="text-gray-500 mt-0.5 text-sm">
@@ -352,10 +352,10 @@ function HomeInner() {
         <NewsFeedPage />
       ) : (
         <div className="max-w-7xl mx-auto px-4 pb-8 mt-6">
-          <div className="flex gap-5 h-[calc(100vh-220px)] min-h-125">
+          <div className="flex flex-col lg:flex-row gap-5 lg:h-[calc(100vh-220px)] lg:min-h-125">
 
             {/* ── Globe ── */}
-            <div className="flex-1 rounded-xl border border-gray-200 overflow-hidden bg-linear-to-b from-sky-50 to-blue-100 relative shadow-sm">
+            <div className="flex-1 h-72 sm:h-96 lg:h-auto rounded-xl border border-gray-200 overflow-hidden bg-linear-to-b from-sky-50 to-blue-100 relative shadow-sm">
               {loading ? (
                 <div className="flex flex-col items-center justify-center h-full text-gray-400 gap-3">
                   <span className="w-8 h-8 rounded-full border-4 border-teal-300 border-t-transparent animate-spin" />
@@ -382,7 +382,7 @@ function HomeInner() {
             </div>
 
             {/* ── Sidebar ── */}
-            <div className="w-72 lg:w-80 flex flex-col gap-3 overflow-hidden">
+            <div className="w-full lg:w-72 xl:w-80 flex flex-col gap-3 lg:overflow-hidden">
 
               <div className="bg-white rounded-xl border border-gray-200 p-3 space-y-2 shrink-0">
                 <div className="flex items-center border border-gray-200 rounded-lg px-3 py-2 gap-2 bg-gray-50 focus-within:ring-2 focus-within:ring-teal-500 transition">
@@ -394,7 +394,7 @@ function HomeInner() {
                     onChange={(e) => setQuery(e.target.value)}
                     className="flex-1 text-sm outline-none placeholder-gray-400 bg-transparent"
                   />
-                  {query && <button onClick={() => setQuery('')} className="text-gray-400 hover:text-gray-600 text-lg leading-none">×</button>}
+                  {query && <button onClick={() => setQuery('')} className="text-gray-400 hover:text-gray-600 text-lg leading-none p-2 -m-2">×</button>}
                 </div>
                 <select
                   value={typeFilter}
@@ -407,7 +407,7 @@ function HomeInner() {
                 </select>
               </div>
 
-              <div className="bg-white rounded-xl border border-gray-200 flex-1 overflow-hidden flex flex-col min-h-0">
+              <div className="bg-white rounded-xl border border-gray-200 flex-1 overflow-hidden flex flex-col min-h-0 max-h-96 lg:max-h-none">
                 <div className="overflow-y-auto flex-1 divide-y divide-gray-100">
                   {loading ? (
                     <div className="py-10 text-center text-gray-400">

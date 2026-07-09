@@ -105,7 +105,7 @@ export default function TrustBadge({ providerId, variant = 'compact', verificati
       {open && (
         <>
           <div className="fixed inset-0 z-10" onClick={() => setOpen(false)} />
-          <div className="absolute z-20 left-0 top-full mt-1.5 w-72 bg-white rounded-xl border border-gray-200 shadow-lg p-4">
+          <div className="fixed z-20 inset-x-4 top-1/2 -translate-y-1/2 sm:absolute sm:inset-x-auto sm:top-full sm:left-0 sm:translate-y-0 sm:mt-1.5 sm:w-72 mx-auto sm:mx-0 max-w-96 bg-white rounded-xl border border-gray-200 shadow-lg p-4">
             <div className="flex items-center justify-between mb-2">
               <span className={`text-xs font-bold px-2.5 py-1 rounded-full border ${style.pill}`}>
                 {style.icon} {style.label} · {trust.trustScore}/100

@@ -204,7 +204,7 @@ function HelpRequestsContent() {
             className="flex-1 text-sm outline-none placeholder-gray-400 bg-transparent"
           />
           {query && (
-            <button onClick={() => setQuery('')} className="text-gray-400 hover:text-gray-600 text-lg leading-none">×</button>
+            <button onClick={() => setQuery('')} className="text-gray-400 hover:text-gray-600 text-lg leading-none p-2 -m-2">×</button>
           )}
         </div>
 

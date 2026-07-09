@@ -9,6 +9,7 @@ export default function Navbar() {
   const { isAuthenticated, fullName, logout } = useAuth();
   const router = useRouter();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -23,6 +24,7 @@ export default function Navbar() {
 
   function handleLogout() {
     setMenuOpen(false);
+    setMobileOpen(false);
     logout();
     router.push('/');
   }
@@ -30,11 +32,12 @@ export default function Navbar() {
   return (
     <nav className="sticky top-0 z-50 bg-white border-b border-gray-200 shadow-sm">
       <div className="max-w-7xl mx-auto px-4 flex items-center justify-between h-14">
-        <Link href="/" className="flex items-center">
+        <Link href="/" className="flex items-center" onClick={() => setMobileOpen(false)}>
           <Logo height={34} variant="horizontal" />
         </Link>
 
-        <div className="flex items-center gap-5 text-sm font-medium">
+        {/* Desktop nav */}
+        <div className="hidden md:flex items-center gap-5 text-sm font-medium">
           <Link href="/" className="text-gray-600 hover:text-teal-600 transition-colors">Crises</Link>
           <Link href="/help-requests" className="text-gray-600 hover:text-teal-600 transition-colors">Help Requests</Link>
           {isAuthenticated && (
@@ -94,7 +97,73 @@ export default function Navbar() {
             </>
           )}
         </div>
+
+        {/* Mobile hamburger */}
+        <button
+          onClick={() => setMobileOpen((o) => !o)}
+          aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
+          aria-expanded={mobileOpen}
+          className="md:hidden flex items-center justify-center w-11 h-11 -mr-2 text-gray-600 hover:text-teal-600 hover:bg-gray-50 rounded-lg transition-colors"
+        >
+          <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+            {mobileOpen ? (
+              <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+            ) : (
+              <path strokeLinecap="round" strokeLinejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+            )}
+          </svg>
+        </button>
       </div>
+
+      {/* Mobile menu panel */}
+      {mobileOpen && (
+        <div className="md:hidden border-t border-gray-200 bg-white px-4 py-3 space-y-1 max-h-[calc(100vh-3.5rem)] overflow-y-auto">
+          <Link href="/" onClick={() => setMobileOpen(false)}
+            className="flex items-center min-h-11 px-2 rounded-lg text-gray-700 hover:bg-gray-50 transition-colors">
+            Crises
+          </Link>
+          <Link href="/help-requests" onClick={() => setMobileOpen(false)}
+            className="flex items-center min-h-11 px-2 rounded-lg text-gray-700 hover:bg-gray-50 transition-colors">
+            Help Requests
+          </Link>
+          {isAuthenticated && (
+            <Link href="/dashboard" onClick={() => setMobileOpen(false)}
+              className="flex items-center min-h-11 px-2 rounded-lg text-gray-700 hover:bg-gray-50 transition-colors">
+              Dashboard
+            </Link>
+          )}
+          <Link href="/donate" onClick={() => setMobileOpen(false)}
+            className="flex items-center justify-center min-h-11 mt-2 bg-amber-400 text-slate-900 hover:bg-amber-300 font-bold rounded-full transition-colors">
+            Donate
+          </Link>
+
+          <div className="border-t border-gray-100 my-2" />
+
+          {isAuthenticated ? (
+            <>
+              <Link href="/settings" onClick={() => setMobileOpen(false)}
+                className="flex items-center min-h-11 px-2 rounded-lg text-gray-700 hover:bg-gray-50 transition-colors">
+                Settings
+              </Link>
+              <button onClick={handleLogout}
+                className="w-full flex items-center min-h-11 px-2 rounded-lg text-red-600 hover:bg-red-50 transition-colors">
+                Sign out
+              </button>
+            </>
+          ) : (
+            <>
+              <Link href="/login" onClick={() => setMobileOpen(false)}
+                className="flex items-center min-h-11 px-2 rounded-lg text-gray-700 hover:bg-gray-50 transition-colors">
+                Sign in
+              </Link>
+              <Link href="/register" onClick={() => setMobileOpen(false)}
+                className="flex items-center justify-center min-h-11 mt-1 bg-orange-500 text-white hover:bg-orange-400 font-bold rounded-full transition-colors">
+                Join
+              </Link>
+            </>
+          )}
+        </div>
+      )}
     </nav>
   );
 }
