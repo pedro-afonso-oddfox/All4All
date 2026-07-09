@@ -82,13 +82,13 @@ export default function HelpRequestCard({ req, matchScore }: { req: HelpRequest;
         </div>
       )}
 
-      <div className="flex items-center justify-between gap-2">
-        {req.location && <p className="text-xs text-gray-400">📍 {req.location}</p>}
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        {req.location && <p className="text-xs text-gray-400 min-w-0">📍 {req.location}</p>}
 
         {req.status === 'OPEN' && isAuthenticated && hasRole('PROVIDER') && (
           <Link
             href={`/help-requests/${req.id}`}
-            className="ml-auto text-sm font-semibold bg-orange-500 hover:bg-orange-600 text-white px-3 py-1.5 rounded-lg transition-colors"
+            className="ml-auto shrink-0 whitespace-nowrap text-sm font-semibold bg-orange-500 hover:bg-orange-600 text-white px-3 py-1.5 rounded-lg transition-colors"
           >
             Apply to Help
           </Link>

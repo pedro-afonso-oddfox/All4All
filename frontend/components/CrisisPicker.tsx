@@ -64,7 +64,7 @@ export default function CrisisPicker({ options, loading, selectedId, onSelect }:
   return (
     <div>
       {/* Search + sort */}
-      <div className="flex gap-2 mb-3">
+      <div className="flex flex-col sm:flex-row gap-2 mb-3">
         <div className="flex-1 flex items-center border border-gray-200 rounded-lg px-3 py-2 bg-white gap-2 focus-within:ring-2 focus-within:ring-teal-500 transition">
           <span className="text-gray-400 text-sm">🔍</span>
           <input
@@ -72,7 +72,7 @@ export default function CrisisPicker({ options, loading, selectedId, onSelect }:
             placeholder="Search crises and live events…"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            className="flex-1 text-sm outline-none placeholder-gray-400 bg-transparent"
+            className="flex-1 min-w-0 text-sm outline-none placeholder-gray-400 bg-transparent"
           />
           {query && (
             <button onClick={() => setQuery('')} className="text-gray-400 hover:text-gray-600 text-lg leading-none p-2 -m-2">×</button>
@@ -81,7 +81,7 @@ export default function CrisisPicker({ options, loading, selectedId, onSelect }:
         <select
           value={sortBy}
           onChange={(e) => setSortBy(e.target.value as SortKey)}
-          className="border border-gray-200 rounded-lg px-3 py-2 text-sm bg-white text-gray-700 outline-none focus:ring-2 focus:ring-teal-500 shrink-0"
+          className="w-full sm:w-auto border border-gray-200 rounded-lg px-3 py-2 text-sm bg-white text-gray-700 outline-none focus:ring-2 focus:ring-teal-500 shrink-0"
         >
           <option value="severity">By severity</option>
           <option value="name">A – Z</option>
