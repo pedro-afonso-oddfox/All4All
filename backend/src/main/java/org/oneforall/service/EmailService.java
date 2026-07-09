@@ -256,9 +256,14 @@ public class EmailService {
                 """.formatted(frontendUrl);
     }
 
-    /** Standard legal footer appended to every outgoing email. */
+    /** Standard legal footer appended to every outgoing email — a faint corner watermark of the
+     *  logo sits absolutely positioned behind the text (mirrors the site footer's background
+     *  badge), clipped to the footer box via overflow:hidden on the relatively-positioned wrapper. */
     private String legalFooter(String transactionalNote) {
-        return "<div style=\"padding:18px 28px;background:#f9fafb;border-top:1px solid #e5e7eb\">"
+        return "<div style=\"position:relative;overflow:hidden;padding:18px 28px;background:#f9fafb;border-top:1px solid #e5e7eb\">"
+             + "<img src=\"" + frontendUrl + "/logo-globe.png\" width=\"120\" height=\"120\" alt=\"\" "
+             + "style=\"position:absolute;bottom:-20px;right:-20px;opacity:0.08;z-index:0;border:0\" />"
+             + "<div style=\"position:relative;z-index:1\">"
              + "<p style=\"margin:0 0 6px;font-size:11px;color:#9ca3af;font-family:Arial,sans-serif;line-height:1.5\">"
              + esc(transactionalNote) + "</p>"
              + "<p style=\"margin:0;font-size:11px;font-family:Arial,sans-serif\">"
@@ -270,7 +275,7 @@ public class EmailService {
              + "<a href=\"https://allforall.help/terms\" style=\"color:#0D9488;text-decoration:none\">Terms of Use</a>"
              + " &nbsp;&middot;&nbsp; "
              + "<a href=\"mailto:hello@allforall.help\" style=\"color:#0D9488;text-decoration:none\">hello@allforall.help</a>"
-             + "</p></div>";
+             + "</p></div></div>";
     }
 
     /**
@@ -291,10 +296,6 @@ public class EmailService {
              + titleIcon + " " + esc(title) + "</h1>"
              + "</div>"
              + "<div style=\"padding:28px\">" + body + "</div>"
-             + "<div style=\"text-align:right;padding:4px 24px 0;line-height:0;background:white\">"
-             + "<img src=\"" + frontendUrl + "/logo-globe.png\" width=\"84\" height=\"84\" alt=\"\" "
-             + "style=\"opacity:0.08;display:inline-block;border:0\" />"
-             + "</div>"
              + legalFooter(footerNote)
              + "</div></div>";
     }
