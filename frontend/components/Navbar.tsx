@@ -5,31 +5,24 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useRouter } from 'next/navigation';
 import Logo from './Logo';
 
-/** Branded hamburger↔close toggle: bars morph in the site's teal/orange gradient,
- *  with a small heart-pulse accent when open — a quiet nod to giving/helping, since
- *  the menu it opens leads straight to Donate/Join. */
+/** Heart ↔ close toggle — the menu button itself doubles as a small "giving" mark:
+ *  a heart (teal) when closed, crossfading + counter-rotating into an X (orange)
+ *  when the menu opens, since that menu leads straight to Donate/Join. */
 function MenuIcon({ open }: { open: boolean }) {
+  const shared = 'absolute w-5 h-5 fill-none stroke-current transition-all duration-300 ease-[cubic-bezier(0.34,1.3,0.64,1)]';
   return (
     <span className="relative flex items-center justify-center w-6 h-6">
-      <span
-        className="absolute block h-0.5 w-6 rounded-full bg-teal-600 transition-transform duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)]"
-        style={{ transform: open ? 'translateY(0) rotate(45deg)' : 'translateY(-6px) rotate(0deg)' }}
-      />
-      <span
-        className="absolute block h-0.5 w-6 rounded-full bg-linear-to-r from-teal-500 to-orange-500 transition-all duration-200"
-        style={{ opacity: open ? 0 : 1, transform: open ? 'scale(0)' : 'scale(1)' }}
-      />
-      <span
-        className="absolute block h-0.5 w-6 rounded-full bg-orange-500 transition-transform duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)]"
-        style={{ transform: open ? 'translateY(0) rotate(-45deg)' : 'translateY(6px) rotate(0deg)' }}
-      />
-      <svg
-        viewBox="0 0 24 24"
-        aria-hidden="true"
-        className={`absolute w-3 h-3 fill-orange-400 transition-all ${open ? 'opacity-70 scale-100 animate-pulse' : 'opacity-0 scale-0'}`}
-        style={{ transitionDuration: '450ms', transitionDelay: open ? '150ms' : '0ms' }}
+      <svg viewBox="0 0 24 24" aria-hidden="true" strokeWidth={1.8}
+        className={`${shared} text-teal-600`}
+        style={{ opacity: open ? 0 : 1, transform: open ? 'scale(0.5) rotate(45deg)' : 'scale(1) rotate(0deg)' }}
       >
-        <path d="M12 21s-6.7-4.35-9.3-8.1C.8 10.1 1.4 6.6 4.4 5.1c2.2-1.1 4.6-.3 6 1.4a4.7 4.7 0 0 1 1.6 0c1.4-1.7 3.8-2.5 6-1.4 3 1.5 3.6 5 1.7 7.8C18.7 16.65 12 21 12 21z" />
+        <path strokeLinecap="round" strokeLinejoin="round" d="M12 20.5s-7-4.35-9.3-8.4C.9 8.7 1.9 4.9 5.4 3.7c2.2-.75 4.4.05 5.8 1.75a1 1 0 0 0 1.6 0c1.4-1.7 3.6-2.5 5.8-1.75 3.5 1.2 4.5 5 2.7 8.4-2.3 4.05-9.3 8.4-9.3 8.4z" />
+      </svg>
+      <svg viewBox="0 0 24 24" aria-hidden="true" strokeWidth={2}
+        className={`${shared} text-orange-500`}
+        style={{ opacity: open ? 1 : 0, transform: open ? 'scale(1) rotate(0deg)' : 'scale(0.5) rotate(-45deg)' }}
+      >
+        <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
       </svg>
     </span>
   );
@@ -141,29 +134,23 @@ export default function Navbar() {
       </div>
     </nav>
 
-    {/* Mobile menu modal */}
+    {/* Mobile menu modal — descends from below the sticky nav bar */}
     {mobileOpen && (
-      <div
-        className="fixed inset-0 z-50 flex items-end sm:items-center justify-center md:hidden"
-        onClick={() => setMobileOpen(false)}
-      >
-        <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" />
+      <div className="fixed inset-0 z-40 md:hidden" onClick={() => setMobileOpen(false)}>
+        <style>{`
+          @keyframes nav-menu-backdrop { from { opacity: 0; } to { opacity: 1; } }
+          @keyframes nav-menu-panel {
+            from { opacity: 0; transform: translateY(-12px); }
+            to   { opacity: 1; transform: translateY(0); }
+          }
+          .nav-menu-backdrop { animation: nav-menu-backdrop 0.2s ease forwards; }
+          .nav-menu-panel { animation: nav-menu-panel 0.28s cubic-bezier(0.34, 1.2, 0.64, 1) forwards; }
+        `}</style>
+        <div className="nav-menu-backdrop absolute inset-0 bg-black/50 backdrop-blur-sm" />
         <div
-          className="relative bg-white rounded-t-2xl sm:rounded-2xl shadow-2xl w-full sm:max-w-sm max-h-[85vh] overflow-y-auto"
+          className="nav-menu-panel absolute top-14 left-0 right-0 bg-white border-b border-gray-200 shadow-xl max-h-[calc(100vh-3.5rem)] overflow-y-auto"
           onClick={(e) => e.stopPropagation()}
         >
-          <div className="flex items-center justify-between gap-3 p-4 border-b border-gray-100 sticky top-0 bg-white">
-            <Logo height={28} variant="horizontal" />
-            <button
-              onClick={() => setMobileOpen(false)}
-              aria-label="Close menu"
-              className="min-w-11 min-h-11 flex items-center justify-center text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-lg transition-colors"
-            >
-              <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
-              </svg>
-            </button>
-          </div>
           <div className="p-4 space-y-1">
             <Link href="/" onClick={() => setMobileOpen(false)}
               className="flex items-center min-h-11 px-2 rounded-lg text-gray-700 hover:bg-gray-50 transition-colors">
