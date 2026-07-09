@@ -81,7 +81,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <footer className="relative z-10 overflow-hidden border-t border-gray-200 bg-white py-8">
             <FooterWatermark />
             <div className="relative z-10 max-w-7xl mx-auto px-4">
-              <div className="flex flex-wrap justify-between gap-8 mb-6">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-8 mb-6">
                 <div>
                   <p className="text-sm font-bold text-gray-900 mb-2">AllForAll</p>
                   <p className="text-xs text-gray-400 max-w-xs">

@@ -8,7 +8,7 @@ export default function FooterWatermark() {
 
   return (
     <div
-      className="absolute pointer-events-none select-none"
+      className="absolute pointer-events-none select-none hidden sm:block"
       style={{ bottom: '-400px', right: '-400px', opacity: 0.07 }}
     >
       <Logo height={900} variant="badge" />

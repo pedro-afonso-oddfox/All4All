@@ -243,28 +243,17 @@ public class EmailService {
 
     // ── Shared email structure ─────────────────────────────────────────────────
 
-    /** Inline SVG globe mark — the AllForAll visual identity stamp. */
+    /** AllForAll visual identity stamp — a plain &lt;img&gt; (not inline SVG) since many email
+     *  clients, especially Outlook's Word rendering engine, don't render inline SVG at all. */
     private String logoStamp() {
         return """
                 <div style="text-align:center;padding:28px 24px 18px;background:#ffffff;border-bottom:1px solid #f0f0f0">
-                  <svg width="52" height="52" viewBox="0 0 52 52" xmlns="http://www.w3.org/2000/svg"
-                       role="img" aria-label="AllForAll"
-                       style="display:inline-block;vertical-align:middle">
-                    <circle cx="26" cy="26" r="25" fill="#0D9488"/>
-                    <ellipse cx="26" cy="26" rx="12" ry="25" fill="none" stroke="rgba(255,255,255,0.4)" stroke-width="1.5"/>
-                    <ellipse cx="26" cy="26" rx="25" ry="10" fill="none" stroke="rgba(255,255,255,0.3)" stroke-width="1.2"/>
-                    <line x1="1" y1="26" x2="51" y2="26" stroke="rgba(255,255,255,0.35)" stroke-width="1.2"/>
-                    <circle cx="17" cy="19" r="3.2" fill="#F97316"/>
-                    <circle cx="36" cy="19" r="3.2" fill="#F97316"/>
-                    <circle cx="26" cy="34" r="3.2" fill="#F97316"/>
-                    <line x1="17" y1="19" x2="36" y2="19" stroke="#F97316" stroke-width="1.2" opacity="0.75"/>
-                    <line x1="17" y1="19" x2="26" y2="34" stroke="#F97316" stroke-width="1.2" opacity="0.75"/>
-                    <line x1="36" y1="19" x2="26" y2="34" stroke="#F97316" stroke-width="1.2" opacity="0.75"/>
-                  </svg>
+                  <img src="%s/logo-globe.png" width="44" height="44" alt="AllForAll"
+                       style="display:inline-block;vertical-align:middle;border:0" />
                   <span style="font-family:Arial,Helvetica,sans-serif;font-size:22px;font-weight:900;color:#0D9488;vertical-align:middle;margin-left:10px">All</span><span style="font-family:Arial,Helvetica,sans-serif;font-size:22px;font-weight:900;color:#F97316;vertical-align:middle">For</span><span style="font-family:Arial,Helvetica,sans-serif;font-size:22px;font-weight:900;color:#0D9488;vertical-align:middle">All</span>
                   <p style="margin:6px 0 0;font-size:10px;color:#9ca3af;text-transform:uppercase;letter-spacing:0.1em;font-family:Arial,sans-serif">Humanitarian Crisis Coordination</p>
                 </div>
-                """;
+                """.formatted(frontendUrl);
     }
 
     /** Standard legal footer appended to every outgoing email. */
@@ -302,9 +291,9 @@ public class EmailService {
              + titleIcon + " " + esc(title) + "</h1>"
              + "</div>"
              + "<div style=\"padding:28px\">" + body + "</div>"
-             + "<div style=\"text-align:right;padding:0;line-height:0;background:white\">"
-             + "<img src=\"" + frontendUrl + "/logo-globe.png\" width=\"160\" height=\"160\" alt=\"\" "
-             + "style=\"opacity:0.10;margin-top:-80px;display:inline-block\" />"
+             + "<div style=\"text-align:right;padding:4px 24px 0;line-height:0;background:white\">"
+             + "<img src=\"" + frontendUrl + "/logo-globe.png\" width=\"84\" height=\"84\" alt=\"\" "
+             + "style=\"opacity:0.08;display:inline-block;border:0\" />"
              + "</div>"
              + legalFooter(footerNote)
              + "</div></div>";
