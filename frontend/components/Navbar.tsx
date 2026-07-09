@@ -148,7 +148,7 @@ export default function Navbar() {
         `}</style>
         <div className="nav-menu-backdrop absolute inset-0 bg-black/50 backdrop-blur-sm" />
         <div
-          className="nav-menu-panel absolute top-14 left-0 right-0 bg-white border-b border-gray-200 shadow-xl max-h-[calc(100vh-3.5rem)] overflow-y-auto"
+          className="nav-menu-panel absolute top-14 left-0 right-0 bg-white rounded-b-2xl border-b border-gray-200 shadow-xl max-h-[calc(100vh-3.5rem)] overflow-y-auto"
           onClick={(e) => e.stopPropagation()}
         >
           <div className="p-4 space-y-1">
