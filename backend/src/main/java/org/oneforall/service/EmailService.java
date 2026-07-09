@@ -257,13 +257,14 @@ public class EmailService {
     }
 
     /** Standard legal footer appended to every outgoing email — a faint corner watermark of the
-     *  logo sits absolutely positioned behind the text (mirrors the site footer's background
-     *  badge), clipped to the footer box via overflow:hidden on the relatively-positioned wrapper. */
+     *  logo sits behind the text via CSS background-image (mirrors the site footer's background
+     *  badge). Deliberately NOT position:absolute — Gmail and several other clients strip that
+     *  property, which dropped the image into normal flow as its own block above the text instead
+     *  of behind it. background-image is inherently "behind" the content with no such risk. */
     private String legalFooter(String transactionalNote) {
-        return "<div style=\"position:relative;overflow:hidden;padding:18px 28px;background:#f9fafb;border-top:1px solid #e5e7eb\">"
-             + "<img src=\"" + frontendUrl + "/logo-globe.png\" width=\"120\" height=\"120\" alt=\"\" "
-             + "style=\"position:absolute;bottom:-20px;right:-20px;opacity:0.08;z-index:0;border:0\" />"
-             + "<div style=\"position:relative;z-index:1\">"
+        return "<div style=\"padding:18px 28px;background-color:#f9fafb;background-image:url('" + frontendUrl + "/logo-globe.png');"
+             + "background-repeat:no-repeat;background-position:right -24px bottom -24px;background-size:130px 130px;"
+             + "border-top:1px solid #e5e7eb\">"
              + "<p style=\"margin:0 0 6px;font-size:11px;color:#9ca3af;font-family:Arial,sans-serif;line-height:1.5\">"
              + esc(transactionalNote) + "</p>"
              + "<p style=\"margin:0;font-size:11px;font-family:Arial,sans-serif\">"
@@ -275,7 +276,7 @@ public class EmailService {
              + "<a href=\"https://allforall.help/terms\" style=\"color:#0D9488;text-decoration:none\">Terms of Use</a>"
              + " &nbsp;&middot;&nbsp; "
              + "<a href=\"mailto:hello@allforall.help\" style=\"color:#0D9488;text-decoration:none\">hello@allforall.help</a>"
-             + "</p></div></div>";
+             + "</p></div>";
     }
 
     /**
