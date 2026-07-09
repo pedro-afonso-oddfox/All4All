@@ -355,7 +355,7 @@ function HomeInner() {
           <div className="flex flex-col lg:flex-row gap-5 lg:h-[calc(100vh-220px)] lg:min-h-125">
 
             {/* ── Globe ── */}
-            <div className="flex-1 h-72 sm:h-96 lg:h-[calc(100vh-220px)] rounded-xl border border-gray-200 overflow-hidden bg-linear-to-b from-sky-50 to-blue-100 relative shadow-sm">
+            <div className="h-72 sm:h-96 lg:flex-1 lg:h-[calc(100vh-220px)] rounded-xl border border-gray-200 overflow-hidden bg-linear-to-b from-sky-50 to-blue-100 relative shadow-sm">
               {loading ? (
                 <div className="flex flex-col items-center justify-center h-full text-gray-400 gap-3">
                   <span className="w-8 h-8 rounded-full border-4 border-teal-300 border-t-transparent animate-spin" />
