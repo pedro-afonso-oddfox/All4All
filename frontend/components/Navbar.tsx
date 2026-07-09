@@ -67,7 +67,9 @@ export default function Navbar() {
           {isAuthenticated && (
             <Link href="/dashboard" className="text-gray-600 hover:text-teal-600 transition-colors">Dashboard</Link>
           )}
-          <Link href="/donate" className="bg-amber-400 text-slate-900 hover:bg-amber-300 font-bold px-3 py-1 rounded-full transition-colors">
+          {/* Secondary — kept as a highlighted link, not a competing pill; "Donate now" is
+              already the hero's primary CTA, this is just a persistent reminder it's here. */}
+          <Link href="/donate" className="text-amber-600 hover:text-amber-700 font-semibold transition-colors">
             Donate
           </Link>
 
@@ -134,72 +136,73 @@ export default function Navbar() {
       </div>
     </nav>
 
-    {/* Mobile menu modal — descends from below the sticky nav bar */}
-    {mobileOpen && (
-      <div className="fixed inset-0 z-40 md:hidden" onClick={() => setMobileOpen(false)}>
-        <style>{`
-          @keyframes nav-menu-backdrop { from { opacity: 0; } to { opacity: 1; } }
-          @keyframes nav-menu-panel {
-            from { opacity: 0; transform: translateY(-12px); }
-            to   { opacity: 1; transform: translateY(0); }
-          }
-          .nav-menu-backdrop { animation: nav-menu-backdrop 0.2s ease forwards; }
-          .nav-menu-panel { animation: nav-menu-panel 0.28s cubic-bezier(0.34, 1.2, 0.64, 1) forwards; }
-        `}</style>
-        <div className="nav-menu-backdrop absolute inset-0 bg-black/50 backdrop-blur-sm" />
-        <div
-          className="nav-menu-panel absolute top-14 left-0 right-0 bg-white rounded-b-2xl border-b border-gray-200 shadow-xl max-h-[calc(100vh-3.5rem)] overflow-y-auto"
-          onClick={(e) => e.stopPropagation()}
-        >
-          <div className="p-4 space-y-1">
-            <Link href="/" onClick={() => setMobileOpen(false)}
+    {/* Mobile menu modal — descends from below the sticky nav bar.
+        Always rendered in the DOM (visibility/opacity toggle, not conditional mounting) so
+        these links exist in Google's mobile-first render even though the desktop nav above
+        is display:none at that viewport width — otherwise none of the site's primary nav
+        links would be crawlable on mobile. */}
+    <div
+      className={`fixed inset-0 z-40 md:hidden transition-opacity duration-200 ${
+        mobileOpen ? 'opacity-100 visible pointer-events-auto' : 'opacity-0 invisible pointer-events-none'
+      }`}
+      onClick={() => setMobileOpen(false)}
+    >
+      <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" />
+      <div
+        className={`absolute top-14 left-0 right-0 bg-white rounded-b-2xl border-b border-gray-200 shadow-xl max-h-[calc(100vh-3.5rem)] overflow-y-auto transition-all duration-300 ease-[cubic-bezier(0.34,1.2,0.64,1)] ${
+          mobileOpen ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-3'
+        }`}
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="p-4 space-y-1">
+          <Link href="/" onClick={() => setMobileOpen(false)}
+            className="flex items-center min-h-11 px-2 rounded-lg text-gray-700 hover:bg-gray-50 transition-colors">
+            Crises
+          </Link>
+          <Link href="/help-requests" onClick={() => setMobileOpen(false)}
+            className="flex items-center min-h-11 px-2 rounded-lg text-gray-700 hover:bg-gray-50 transition-colors">
+            Help Requests
+          </Link>
+          {isAuthenticated && (
+            <Link href="/dashboard" onClick={() => setMobileOpen(false)}
               className="flex items-center min-h-11 px-2 rounded-lg text-gray-700 hover:bg-gray-50 transition-colors">
-              Crises
+              Dashboard
             </Link>
-            <Link href="/help-requests" onClick={() => setMobileOpen(false)}
-              className="flex items-center min-h-11 px-2 rounded-lg text-gray-700 hover:bg-gray-50 transition-colors">
-              Help Requests
-            </Link>
-            {isAuthenticated && (
-              <Link href="/dashboard" onClick={() => setMobileOpen(false)}
+          )}
+          {/* Secondary — highlighted, not a competing pill; see desktop nav comment. */}
+          <Link href="/donate" onClick={() => setMobileOpen(false)}
+            className="flex items-center min-h-11 px-2 rounded-lg text-amber-600 font-semibold hover:bg-amber-50 transition-colors">
+            Donate
+          </Link>
+
+          <div className="border-t border-gray-100 my-2" />
+
+          {isAuthenticated ? (
+            <>
+              <Link href="/settings" onClick={() => setMobileOpen(false)}
                 className="flex items-center min-h-11 px-2 rounded-lg text-gray-700 hover:bg-gray-50 transition-colors">
-                Dashboard
+                Settings
               </Link>
-            )}
-            <Link href="/donate" onClick={() => setMobileOpen(false)}
-              className="flex items-center justify-center min-h-11 mt-2 bg-amber-400 text-slate-900 hover:bg-amber-300 font-bold rounded-full transition-colors">
-              Donate
-            </Link>
-
-            <div className="border-t border-gray-100 my-2" />
-
-            {isAuthenticated ? (
-              <>
-                <Link href="/settings" onClick={() => setMobileOpen(false)}
-                  className="flex items-center min-h-11 px-2 rounded-lg text-gray-700 hover:bg-gray-50 transition-colors">
-                  Settings
-                </Link>
-                <button onClick={handleLogout}
-                  className="w-full flex items-center min-h-11 px-2 rounded-lg text-red-600 hover:bg-red-50 transition-colors">
-                  Sign out
-                </button>
-              </>
-            ) : (
-              <>
-                <Link href="/login" onClick={() => setMobileOpen(false)}
-                  className="flex items-center min-h-11 px-2 rounded-lg text-gray-700 hover:bg-gray-50 transition-colors">
-                  Sign in
-                </Link>
-                <Link href="/register" onClick={() => setMobileOpen(false)}
-                  className="flex items-center justify-center min-h-11 mt-1 bg-orange-500 text-white hover:bg-orange-400 font-bold rounded-full transition-colors">
-                  Join
-                </Link>
-              </>
-            )}
-          </div>
+              <button onClick={handleLogout}
+                className="w-full flex items-center min-h-11 px-2 rounded-lg text-red-600 hover:bg-red-50 transition-colors">
+                Sign out
+              </button>
+            </>
+          ) : (
+            <>
+              <Link href="/login" onClick={() => setMobileOpen(false)}
+                className="flex items-center min-h-11 px-2 rounded-lg text-gray-700 hover:bg-gray-50 transition-colors">
+                Sign in
+              </Link>
+              <Link href="/register" onClick={() => setMobileOpen(false)}
+                className="flex items-center justify-center min-h-11 mt-1 bg-orange-500 text-white hover:bg-orange-400 font-bold rounded-full transition-colors">
+                Join
+              </Link>
+            </>
+          )}
         </div>
       </div>
-    )}
+    </div>
     </>
   );
 }
