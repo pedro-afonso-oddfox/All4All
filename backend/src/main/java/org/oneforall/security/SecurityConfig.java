@@ -55,7 +55,8 @@ public class SecurityConfig {
                                 "/api/providers/**", "/api/news/**", "/api/reviews/**",
                                 "/api/transparency/**").permitAll()
                         // AI briefs — no auth required, data comes from the client
-                        .requestMatchers(HttpMethod.POST, "/api/ai/crisis-brief", "/api/ai/help-request-brief").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/ai/crisis-brief", "/api/ai/crisis-brief-summary",
+                                "/api/ai/help-request-brief", "/api/ai/help-request-brief-summary").permitAll()
                         .anyRequest().authenticated())
                 .addFilterBefore(rateLimitFilter, UsernamePasswordAuthenticationFilter.class)
                 .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);
