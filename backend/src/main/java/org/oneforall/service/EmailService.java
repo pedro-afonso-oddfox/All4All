@@ -16,7 +16,9 @@ import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.nio.charset.StandardCharsets;
 import java.time.Duration;
+import java.util.Base64;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -256,14 +258,44 @@ public class EmailService {
                 """.formatted(frontendUrl);
     }
 
+    /** Static (non-animated) recreation of Logo.tsx's BadgeLogo — the actual site logo used for
+     *  the footer watermark — as inline SVG, since email clients can't run the live animated
+     *  React component. Encoded as a base64 data URI so it can be used as a CSS background-image
+     *  (see legalFooter() for why not a plain &lt;img&gt;/position:absolute). Pre-rotated and
+     *  faded in the SVG itself, since CSS opacity/transform on the container would also affect
+     *  the footer text sitting on top of it. */
+    private String watermarkDataUri() {
+        String svg = """
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160">
+                  <g opacity="0.15" transform="rotate(18 80 80)">
+                    <circle cx="80" cy="80" r="73" fill="none" stroke="#0D9488" stroke-width="1"/>
+                    <circle cx="80" cy="80" r="50" fill="none" stroke="#0D9488" stroke-width="1.8"/>
+                    <ellipse cx="80" cy="80" rx="47" ry="13" fill="none" stroke="#0D9488" stroke-width="1.2"/>
+                    <ellipse cx="80" cy="80" rx="47" ry="47" fill="none" stroke="#0D9488" stroke-width="1.8"/>
+                    <ellipse cx="80" cy="80" rx="18" ry="47" fill="none" stroke="#F97316" stroke-width="1.8"/>
+                    <line x1="80" y1="30" x2="130" y2="80" stroke="#F97316" stroke-width="1.4"/>
+                    <line x1="130" y1="80" x2="80" y2="130" stroke="#F97316" stroke-width="1.4"/>
+                    <line x1="80" y1="130" x2="30" y2="80" stroke="#F97316" stroke-width="1.4"/>
+                    <line x1="30" y1="80" x2="80" y2="30" stroke="#F97316" stroke-width="1.4"/>
+                    <circle cx="80" cy="30" r="6" fill="#0D9488"/>
+                    <circle cx="130" cy="80" r="6" fill="#F97316"/>
+                    <circle cx="80" cy="130" r="6" fill="#0D9488"/>
+                    <circle cx="30" cy="80" r="6" fill="#F97316"/>
+                    <circle cx="80" cy="80" r="4" fill="#0D9488"/>
+                  </g>
+                </svg>
+                """;
+        return "data:image/svg+xml;base64," + Base64.getEncoder().encodeToString(svg.getBytes(StandardCharsets.UTF_8));
+    }
+
     /** Standard legal footer appended to every outgoing email — a faint corner watermark of the
      *  logo sits behind the text via CSS background-image (mirrors the site footer's background
      *  badge). Deliberately NOT position:absolute — Gmail and several other clients strip that
      *  property, which dropped the image into normal flow as its own block above the text instead
      *  of behind it. background-image is inherently "behind" the content with no such risk. */
     private String legalFooter(String transactionalNote) {
-        return "<div style=\"padding:18px 28px;background-color:#f9fafb;background-image:url('" + frontendUrl + "/logo-globe.png');"
-             + "background-repeat:no-repeat;background-position:right -24px bottom -24px;background-size:130px 130px;"
+        return "<div style=\"padding:18px 28px;background-color:#f9fafb;background-image:url('" + watermarkDataUri() + "');"
+             + "background-repeat:no-repeat;background-position:right -60px bottom -60px;background-size:390px 390px;"
              + "border-top:1px solid #e5e7eb\">"
              + "<p style=\"margin:0 0 6px;font-size:11px;color:#9ca3af;font-family:Arial,sans-serif;line-height:1.5\">"
              + esc(transactionalNote) + "</p>"
