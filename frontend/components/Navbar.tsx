@@ -67,8 +67,12 @@ export default function Navbar() {
           {isAuthenticated && (
             <Link href="/dashboard" className="text-gray-600 hover:text-teal-600 transition-colors">Dashboard</Link>
           )}
-          {/* Secondary — kept as a highlighted link, not a competing pill; "Donate now" is
-              already the hero's primary CTA, this is just a persistent reminder it's here. */}
+          {/* Secondary pair, matched styling — highlighted links, not competing pills. Donate
+              is already the hero's primary CTA; Offer Help had no nav presence at all before,
+              despite being the direct counterpart to Donate for the platform's other core action. */}
+          <Link href="/offer-help" className="text-teal-600 hover:text-teal-700 font-semibold transition-colors">
+            Offer Help
+          </Link>
           <Link href="/donate" className="text-amber-600 hover:text-amber-700 font-semibold transition-colors">
             Donate
           </Link>
@@ -169,7 +173,11 @@ export default function Navbar() {
               Dashboard
             </Link>
           )}
-          {/* Secondary — highlighted, not a competing pill; see desktop nav comment. */}
+          {/* Secondary pair — highlighted, not competing pills; see desktop nav comment. */}
+          <Link href="/offer-help" onClick={() => setMobileOpen(false)}
+            className="flex items-center min-h-11 px-2 rounded-lg text-teal-600 font-semibold hover:bg-teal-50 transition-colors">
+            Offer Help
+          </Link>
           <Link href="/donate" onClick={() => setMobileOpen(false)}
             className="flex items-center min-h-11 px-2 rounded-lg text-amber-600 font-semibold hover:bg-amber-50 transition-colors">
             Donate
