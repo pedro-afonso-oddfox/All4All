@@ -1,14 +1,28 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import type { Provider } from '@/lib/types';
 import TrustBadge from '@/components/TrustBadge';
 
+const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:8080';
+
 async function getProvider(id: string): Promise<Provider | null> {
   try {
-    const res = await fetch(`http://localhost:8080/api/providers/${id}`, { cache: 'no-store' });
+    const res = await fetch(`${API_BASE}/api/providers/${id}`, { cache: 'no-store' });
     return res.ok ? res.json() : null;
   } catch {
     return null;
   }
+}
+
+// Individual provider profiles are reachable by direct link but not indexed —
+// they show a real person's name and availability without explicit opt-in for public search.
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
+  const { id } = await params;
+  const provider = await getProvider(id);
+  return {
+    title: provider ? provider.displayName : 'Provider',
+    robots: { index: false, follow: true },
+  };
 }
 
 function StarRating({ rating, count }: { rating: number; count: number }) {

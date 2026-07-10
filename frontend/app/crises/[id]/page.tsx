@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import HelpRequestCard from '@/components/HelpRequestCard';
 import CrisisContactsPanel from '@/components/CrisisContactsPanel';
 import Breadcrumb from '@/components/Breadcrumb';
+import BreadcrumbJsonLd from '@/components/BreadcrumbJsonLd';
 import Link from 'next/link';
 import type { Crisis, HelpRequest } from '@/lib/types';
 
@@ -12,16 +13,18 @@ const severityColor: Record<string, string> = {
   LOW: 'bg-green-100 text-green-700',
 };
 
+const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:8080';
+
 async function getCrisis(id: string): Promise<Crisis | null> {
   try {
-    const res = await fetch(`http://localhost:8080/api/crises/${id}`, { cache: 'no-store' });
+    const res = await fetch(`${API_BASE}/api/crises/${id}`, { cache: 'no-store' });
     return res.ok ? res.json() : null;
   } catch { return null; }
 }
 
 async function getHelpRequests(crisisId: string): Promise<HelpRequest[]> {
   try {
-    const res = await fetch(`http://localhost:8080/api/help-requests?crisisId=${crisisId}`, { cache: 'no-store' });
+    const res = await fetch(`${API_BASE}/api/help-requests?crisisId=${crisisId}`, { cache: 'no-store' });
     return res.ok ? res.json() : [];
   } catch { return []; }
 }
@@ -63,13 +66,12 @@ export default async function CrisisDetailPage({ params }: { params: Promise<{ i
   }
 
   const open = helpRequests.filter((r) => r.status === 'OPEN');
+  const crumbs = [{ label: 'Explore', href: '/explore' }, { label: crisis.name }];
 
   return (
     <div className="max-w-5xl mx-auto px-4 py-8">
-      <Breadcrumb crumbs={[
-        { label: 'Explore', href: '/explore' },
-        { label: crisis.name },
-      ]} />
+      <BreadcrumbJsonLd crumbs={crumbs} />
+      <Breadcrumb crumbs={crumbs} />
 
       {/* Header */}
       <div className="bg-white rounded-xl border border-gray-200 p-6 mb-6">

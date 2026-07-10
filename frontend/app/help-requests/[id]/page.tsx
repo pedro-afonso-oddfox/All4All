@@ -8,6 +8,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import type { HelpRequest, Application, Provider, Deployment, CrisisContacts, ContactOrganization } from '@/lib/types';
 import TrustBadge from '@/components/TrustBadge';
 import Breadcrumb from '@/components/Breadcrumb';
+import BreadcrumbJsonLd from '@/components/BreadcrumbJsonLd';
 import AiReportModal from '@/components/AiReportModal';
 
 // ── AI volunteer brief ────────────────────────────────────────────────────────
@@ -627,18 +628,21 @@ export default function HelpRequestDetailPage() {
     ? Math.min(100, Math.round((req.quantityFulfilled / req.quantityNeeded) * 100))
     : 0;
 
+  const crumbs = [
+    ...(req.crisisId
+      ? [
+          { label: 'Explore', href: '/explore' },
+          { label: req.crisisName ?? 'Crisis', href: `/crises/${req.crisisId}` },
+        ]
+      : [{ label: 'Help Requests', href: '/help-requests' }]
+    ),
+    { label: req.title },
+  ];
+
   return (
     <div className="max-w-3xl mx-auto px-4 py-8">
-      <Breadcrumb crumbs={[
-        ...(req.crisisId
-          ? [
-              { label: 'Explore', href: '/explore' },
-              { label: req.crisisName ?? 'Crisis', href: `/crises/${req.crisisId}` },
-            ]
-          : [{ label: 'Help Requests', href: '/help-requests' }]
-        ),
-        { label: req.title },
-      ]} />
+      <BreadcrumbJsonLd crumbs={crumbs} />
+      <Breadcrumb crumbs={crumbs} />
 
       {/* Main info card */}
       <div className="bg-white rounded-xl border border-gray-200 p-6 mb-6">

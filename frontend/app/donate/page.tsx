@@ -4,6 +4,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { crises as crisesApi, news as newsApi } from '@/lib/api';
 import Breadcrumb from '@/components/Breadcrumb';
+import BreadcrumbJsonLd from '@/components/BreadcrumbJsonLd';
 import { buildFallback } from '@/lib/crisis-contacts';
 import type { CrisisContacts, ContactOrganization, Crisis, NewsEvent } from '@/lib/types';
 import CrisisPicker, { type CrisisOption, SEVERITY_COLOR } from '@/components/CrisisPicker';
@@ -203,6 +204,7 @@ function DonatePageInner() {
       >
         ← Back to feed
       </button>
+      <BreadcrumbJsonLd crumbs={crumbs} />
       <Breadcrumb crumbs={crumbs} />
 
       <div className="mb-6">

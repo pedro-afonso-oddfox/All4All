@@ -317,7 +317,7 @@ function HomeInner() {
       {/* ── View toggle header ── */}
       <div className="max-w-7xl mx-auto px-4 pt-6 flex flex-col sm:flex-row sm:items-center gap-3 sm:justify-between">
         <div>
-          <h2 className="text-2xl font-bold text-gray-900">Active Crises</h2>
+          <h1 className="text-2xl font-bold text-gray-900">Active Crises</h1>
           <p className="text-gray-500 mt-0.5 text-sm">
             Tracked crises and AI-detected events from the live news feed.
           </p>
@@ -394,7 +394,15 @@ function HomeInner() {
                     onChange={(e) => setQuery(e.target.value)}
                     className="flex-1 text-sm outline-none placeholder-gray-400 bg-transparent"
                   />
-                  {query && <button onClick={() => setQuery('')} className="text-gray-400 hover:text-gray-600 text-lg leading-none p-2 -m-2">×</button>}
+                  {query && (
+                    <button
+                      onClick={() => setQuery('')}
+                      aria-label="Clear search"
+                      className="text-gray-400 hover:text-gray-600 text-lg leading-none p-2 -m-2"
+                    >
+                      ×
+                    </button>
+                  )}
                 </div>
                 <select
                   value={typeFilter}

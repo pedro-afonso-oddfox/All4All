@@ -307,7 +307,7 @@ public class EmailService {
              + " &nbsp;&middot;&nbsp; "
              + "<a href=\"https://allforall.help/terms\" style=\"color:#0D9488;text-decoration:none\">Terms of Use</a>"
              + " &nbsp;&middot;&nbsp; "
-             + "<a href=\"mailto:hello@allforall.help\" style=\"color:#0D9488;text-decoration:none\">hello@allforall.help</a>"
+             + "<a href=\"mailto:talktous@allforall.help\" style=\"color:#0D9488;text-decoration:none\">talktous@allforall.help</a>"
              + "</p></div>";
     }
 
@@ -494,7 +494,7 @@ public class EmailService {
 
         return emailShell("💚", "Your Help Is On Its Way!", "#0D9488", body,
                 "This transactional email was sent because you submitted a volunteer application on AllForAll. "
-                + "For questions contact the organization directly or email hello@allforall.help.");
+                + "For questions contact the organization directly or email talktous@allforall.help.");
     }
 
     private String buildDonationReceiptHtml(String donorName, String crisisName, String crisisLocation,
@@ -533,7 +533,7 @@ public class EmailService {
                 + "</div>";
 
         return emailShell("💛", "Donation Received — Thank You", "#d97706", body,
-                "This transactional email was sent because you pledged a donation through AllForAll. Contact hello@allforall.help with any questions.");
+                "This transactional email was sent because you pledged a donation through AllForAll. Contact talktous@allforall.help with any questions.");
     }
 
     private String buildVolunteerReceiptHtml(
@@ -594,7 +594,7 @@ public class EmailService {
 
         return emailShell("🌍", "Your Offer Is With the Organizations!", "#0D9488", body,
                 "This transactional email was sent because you submitted a volunteer offer through AllForAll. "
-                + "Contact hello@allforall.help with any questions.");
+                + "Contact talktous@allforall.help with any questions.");
     }
 
     // ── Org row helper ────────────────────────────────────────────────────────
@@ -682,7 +682,7 @@ public class EmailService {
                 + "</div>";
 
         return emailShell("📊", "7-Day Impact Update", "#0f766e", body,
-                "This update was sent 7 days after your donation was recorded on AllForAll. Contact hello@allforall.help with any questions.");
+                "This update was sent 7 days after your donation was recorded on AllForAll. Contact talktous@allforall.help with any questions.");
     }
 
     // ── Email verification ─────────────────────────────────────────────────────
@@ -723,7 +723,7 @@ public class EmailService {
                         + "</div>"
                         + "<p style=\"font-size:12px;color:#6b7280;font-family:Arial,sans-serif\">If you didn’t request this, you can safely ignore this email. Your password will not change.</p>";
                 String html = emailShell("🔐", "Password reset", "#374151", body,
-                        "This email was sent because a password reset was requested for your AllForAll account. If this wasn’t you, contact hello@allforall.help immediately.");
+                        "This email was sent because a password reset was requested for your AllForAll account. If this wasn’t you, contact talktous@allforall.help immediately.");
                 send(userRecipient(recipientEmail), subject, html);
             } catch (Exception e) {
                 log.warn("Failed to send password reset email to {}: {}", recipientEmail, e.getMessage());

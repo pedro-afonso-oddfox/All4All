@@ -76,13 +76,15 @@ function LoginForm() {
           <Link href={registerHref} className="text-teal-600 hover:underline font-medium">Join AllForAll</Link>
         </p>
 
-        <div className="mt-4 p-3 bg-blue-50 rounded-lg text-xs text-blue-700 border border-blue-100">
-          <p className="font-medium mb-1">Demo accounts (password: <code>password123</code>)</p>
-          <p>Admin: admin@allforall.help</p>
-          <p>Coordinator: coord@allforall.help</p>
-          <p>Provider: drjones@medrelief.org</p>
-          <p>Donor: donor@generous.org</p>
-        </div>
+        {process.env.NODE_ENV === 'development' && (
+          <div className="mt-4 p-3 bg-blue-50 rounded-lg text-xs text-blue-700 border border-blue-100">
+            <p className="font-medium mb-1">Demo accounts (password: <code>password123</code>)</p>
+            <p>Admin: admin@allforall.help</p>
+            <p>Coordinator: coord@allforall.help</p>
+            <p>Provider: drjones@medrelief.org</p>
+            <p>Donor: donor@generous.org</p>
+          </div>
+        )}
       </div>
     </div>
   );

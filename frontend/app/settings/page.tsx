@@ -90,7 +90,7 @@ export default function SettingsPage() {
         </dl>
         <p className="text-xs text-gray-400 mt-4 pt-4 border-t border-gray-100">
           To update your name or email address, please{' '}
-          <a href="mailto:support@allforall.org" className="text-teal-600 hover:underline">
+          <a href="mailto:talktous@allforall.help" className="text-teal-600 hover:underline">
             contact support
           </a>
           .

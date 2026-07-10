@@ -279,9 +279,9 @@ export default function AboutPage() {
             A question, a suggestion, a concern, or just wanting to understand more
             — we read every message and try to reply to every one.
           </p>
-          <a href="mailto:hello@allforall.help"
+          <a href="mailto:talktous@allforall.help"
             className="inline-flex items-center gap-2 bg-teal-600 hover:bg-teal-700 text-white font-semibold px-6 py-2.5 rounded-full transition-colors text-sm">
-            ✉️ hello@allforall.help
+            ✉️ talktous@allforall.help
           </a>
           <div className="mt-5 text-xs text-gray-400 flex flex-wrap justify-center gap-x-3 gap-y-1">
             <Link href="/transparency" className="hover:text-gray-600">Transparency Report</Link>

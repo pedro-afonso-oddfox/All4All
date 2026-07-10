@@ -4,15 +4,14 @@ import "./globals.css";
 import Navbar from "@/components/Navbar";
 import FooterWatermark from "@/components/FooterWatermark";
 import { AuthProvider } from "@/contexts/AuthContext";
+import { SITE_URL, TITLE_TEMPLATE } from "@/lib/site";
 
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
-
-const SITE_URL = "https://allforall.help";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    template: "%s — AllForAll",
+    template: TITLE_TEMPLATE,
     default: "AllForAll — Connect People Who Can Help With People Who Need It",
   },
   description:
@@ -28,21 +27,12 @@ export const metadata: Metadata = {
     title: "AllForAll — Connect People Who Can Help With People Who Need It",
     description:
       "AllForAll connects skilled people, resources and donors with verified crisis needs in real time, matched by AI.",
-    images: [
-      {
-        url: "/og-default.png",
-        width: 1200,
-        height: 630,
-        alt: "AllForAll — Crisis Coordination Platform",
-      },
-    ],
   },
   twitter: {
     card: "summary_large_image",
     title: "AllForAll — Connect People Who Can Help With People Who Need It",
     description:
       "AllForAll connects skilled people, resources and donors with verified crisis needs in real time, matched by AI.",
-    images: ["/og-default.png"],
   },
   robots: {
     index: true,
@@ -60,7 +50,7 @@ const orgSchema = {
     "AllForAll connects skilled people, resources and donors with verified crisis needs in real time, matched by AI.",
   contactPoint: {
     "@type": "ContactPoint",
-    email: "hello@allforall.help",
+    email: "talktous@allforall.help",
     contactType: "customer support",
   },
 };
@@ -110,7 +100,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 <div>
                   <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">Contact</p>
                   <ul className="space-y-1.5 text-xs">
-                    <li><a href="mailto:hello@allforall.help" className="text-gray-500 hover:text-teal-600 transition-colors">hello@allforall.help</a></li>
+                    <li><a href="mailto:talktous@allforall.help" className="text-gray-500 hover:text-teal-600 transition-colors">talktous@allforall.help</a></li>
                     <li><a href="https://allforall.help" className="text-gray-500 hover:text-teal-600 transition-colors">allforall.help</a></li>
                   </ul>
                   <div className="mt-3 px-2.5 py-1.5 bg-amber-50 border border-amber-200 rounded-lg">

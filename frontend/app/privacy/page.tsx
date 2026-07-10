@@ -24,7 +24,7 @@ export default function PrivacyPage() {
 
       <Section title="1. Who we are">
         <p>AllForAll (&quot;we&quot;, &quot;our&quot;, &quot;us&quot;) operates the crisis coordination platform at <strong>allforall.help</strong>.
-        Contact us at <a href="mailto:hello@allforall.help" className="text-teal-600 hover:underline">hello@allforall.help</a>.</p>
+        Contact us at <a href="mailto:talktous@allforall.help" className="text-teal-600 hover:underline">talktous@allforall.help</a>.</p>
       </Section>
 
       <Section title="2. What data we collect">
@@ -64,7 +64,7 @@ export default function PrivacyPage() {
 
       <Section title="7. Your rights">
         <p>Under GDPR you have the right to: access your data, correct inaccuracies, request deletion, portability, and object to processing.</p>
-        <p>Exercise your rights from your <Link href="/dashboard" className="text-teal-600 hover:underline">dashboard settings</Link>, or email <a href="mailto:hello@allforall.help" className="text-teal-600 hover:underline">hello@allforall.help</a>.</p>
+        <p>Exercise your rights from your <Link href="/dashboard" className="text-teal-600 hover:underline">dashboard settings</Link>, or email <a href="mailto:talktous@allforall.help" className="text-teal-600 hover:underline">talktous@allforall.help</a>.</p>
       </Section>
 
       <Section title="8. Cookies">
@@ -85,7 +85,7 @@ export default function PrivacyPage() {
         {' · '}
         <Link href="/transparency" className="hover:text-gray-600">Transparency Report</Link>
         {' · '}
-        <a href="mailto:hello@allforall.help" className="hover:text-gray-600">hello@allforall.help</a>
+        <a href="mailto:talktous@allforall.help" className="hover:text-gray-600">talktous@allforall.help</a>
       </div>
     </div>
   );

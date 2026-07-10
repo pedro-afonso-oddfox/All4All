@@ -161,8 +161,8 @@ export default function CookiesPage() {
       <Section title="7. Contact">
         <p>
           Questions about this policy? Email{' '}
-          <a href="mailto:hello@allforall.help" className="text-teal-600 hover:underline">
-            hello@allforall.help
+          <a href="mailto:talktous@allforall.help" className="text-teal-600 hover:underline">
+            talktous@allforall.help
           </a>{' '}
           or see our full{' '}
           <Link href="/privacy" className="text-teal-600 hover:underline">Privacy Policy</Link>.
@@ -176,7 +176,7 @@ export default function CookiesPage() {
         {' · '}
         <Link href="/transparency" className="hover:text-gray-600">Transparency Report</Link>
         {' · '}
-        <a href="mailto:hello@allforall.help" className="hover:text-gray-600">hello@allforall.help</a>
+        <a href="mailto:talktous@allforall.help" className="hover:text-gray-600">talktous@allforall.help</a>
       </div>
     </div>
   );
