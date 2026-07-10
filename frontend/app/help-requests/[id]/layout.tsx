@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { helpRequests } from '@/lib/api';
+import { SITE_URL } from '@/lib/site';
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const { id } = await params;
@@ -10,7 +11,13 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
     return {
       title: req.title,
       description: desc,
-      openGraph: { title: req.title, description: desc, type: 'article' },
+      openGraph: {
+        title: req.title,
+        description: desc,
+        type: 'article',
+        url: `${SITE_URL}/help-requests/${id}`,
+        siteName: 'AllForAll',
+      },
       twitter: { title: req.title, description: desc },
     };
   } catch {

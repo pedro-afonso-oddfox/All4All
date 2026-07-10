@@ -5,6 +5,7 @@ import Breadcrumb from '@/components/Breadcrumb';
 import BreadcrumbJsonLd from '@/components/BreadcrumbJsonLd';
 import Link from 'next/link';
 import type { Crisis, HelpRequest } from '@/lib/types';
+import { SITE_URL } from '@/lib/site';
 
 const severityColor: Record<string, string> = {
   CRITICAL: 'bg-red-100 text-red-700',
@@ -43,6 +44,8 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
       title: `${crisis.name} — AllForAll Crisis Response`,
       description: desc,
       type: 'article',
+      url: `${SITE_URL}/crises/${id}`,
+      siteName: 'AllForAll',
     },
     twitter: {
       title: `${crisis.name} — AllForAll Crisis Response`,

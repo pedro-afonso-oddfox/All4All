@@ -7,6 +7,7 @@ import HeroCTA from '@/components/HeroCTA';
 import HowItWorks from '@/components/HowItWorks';
 import HelpRequestCard from '@/components/HelpRequestCard';
 import { helpRequests } from '@/lib/api';
+import { SITE_URL } from '@/lib/site';
 
 const URGENCY_ORDER: Record<string, number> = { CRITICAL: 0, HIGH: 1, MEDIUM: 2, LOW: 3 };
 
@@ -14,10 +15,16 @@ export const metadata: Metadata = {
   title: 'AllForAll — Connect People Who Can Help With People Who Need It',
   description:
     'The problem in a crisis isn\'t generosity — it\'s finding each other. AllForAll matches skilled people, resources and donations with verified crisis needs in real time.',
+  // openGraph is a full object override at this segment (metadata merge is shallow,
+  // not deep) — repeat url/type/siteName here or they silently disappear from the
+  // root layout's openGraph for this page.
   openGraph: {
     title: 'AllForAll — Connect People Who Can Help With People Who Need It',
     description:
       'The problem in a crisis isn\'t generosity — it\'s finding each other. AllForAll matches skilled people, resources and donations with verified crisis needs in real time.',
+    url: SITE_URL,
+    type: 'website',
+    siteName: 'AllForAll',
   },
 };
 
