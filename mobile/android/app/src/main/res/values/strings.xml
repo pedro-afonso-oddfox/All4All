@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">All4All</string>
+    <string name="title_activity_main">All4All</string>
+    <string name="package_name">help.allforall.app</string>
+    <string name="custom_url_scheme">help.allforall.app</string>
+</resources>

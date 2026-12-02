@@ -1,0 +1,7 @@
+node_modules/
+# signing secrets: never commit
+android/keystore.properties
+*.jks
+*.keystore
+ios/App/ExportOptions.local.plist
+build/

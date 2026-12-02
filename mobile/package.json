@@ -1,0 +1,28 @@
+{
+  "name": "all4all-mobile",
+  "version": "1.0.0",
+  "private": true,
+  "description": "All4All native shell (iOS + Android) around https://www.allforall.help",
+  "scripts": {
+    "assets": "capacitor-assets generate --iconBackgroundColor '#ffffff' --splashBackgroundColor '#ffffff'",
+    "sync": "cap sync",
+    "open:ios": "cap open ios",
+    "open:android": "cap open android",
+    "android:debug": "cap sync android && cd android && ./gradlew assembleDebug",
+    "android:release": "./scripts/android-release.sh",
+    "ios:archive": "./scripts/ios-archive.sh"
+  },
+  "dependencies": {
+    "@capacitor/android": "8.4.3",
+    "@capacitor/app": "^8.0.0",
+    "@capacitor/core": "8.4.3",
+    "@capacitor/ios": "8.4.3",
+    "@capacitor/splash-screen": "^8.0.0",
+    "@capacitor/status-bar": "^8.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^3.0.5",
+    "@capacitor/cli": "8.4.3",
+    "typescript": "^5"
+  }
+}
