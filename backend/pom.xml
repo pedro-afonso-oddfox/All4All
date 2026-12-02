@@ -11,10 +11,10 @@
         <relativePath/>
     </parent>
 
-    <groupId>org.oneforall</groupId>
-    <artifactId>oneforall-backend</artifactId>
+    <groupId>org.all4all</groupId>
+    <artifactId>all4all-backend</artifactId>
     <version>0.1.0</version>
-    <name>1forAllfor1 Backend</name>
+    <name>All4All Backend</name>
     <description>Crisis resource coordination platform — Upwork-style marketplace for crisis response</description>
 
     <properties>
