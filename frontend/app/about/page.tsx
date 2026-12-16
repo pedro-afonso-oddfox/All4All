@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import Logo from '@/components/Logo';
+import MadeByOddfox from '@/components/MadeByOddfox';
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
@@ -293,6 +294,11 @@ export default function AboutPage() {
             <Link href="/cookies" className="hover:text-gray-600">Cookie Policy</Link>
           </div>
         </section>
+
+        {/* ── Credit ─────────────────────────────────────────────────── */}
+        <div className="mt-8 flex justify-center">
+          <MadeByOddfox />
+        </div>
 
       </div>
 
