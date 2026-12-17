@@ -243,7 +243,7 @@ function HomeInner() {
     setSelectedId(selectParam);
     if (item.kind === 'tracked' && item.crisis) setSelected({ kind: 'tracked', crisis: item.crisis });
     else if (item.kind === 'live' && item.event) setSelected({ kind: 'live', event: item.event });
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+   
   }, [selectParam, allList.length]);
 
   const filteredList = useMemo(() => {
