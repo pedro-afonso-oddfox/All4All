@@ -5,6 +5,7 @@ import { useSearchParams } from 'next/navigation';
 import { crises as crisesApi, news as newsApi } from '@/lib/api';
 import type { Crisis, NewsEvent } from '@/lib/types';
 import type { GlobePoint } from '@/components/GlobeView';
+import { fallbackCoords } from '@/lib/countryCentroids';
 import CrisisModal from '@/components/CrisisModal';
 import NewsFeedPage from '@/components/NewsFeedPage';
 
@@ -72,7 +73,7 @@ async function aiGeocodeEvents(
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ events: needed }),
     });
-    if (!res.ok) return result;
+    if (!res.ok) throw new Error(`geocode ${res.status}`);
 
     const data = (await res.json()) as Record<string, { lat: number; lng: number }>;
     Object.entries(data).forEach(([id, coords]) => {
@@ -81,8 +82,17 @@ async function aiGeocodeEvents(
     });
     persistCoordCache();
   } catch {
-    // fail silently
+    // fall through to the offline fallback below
   }
+
+  // Anything the AI geocoder didn't place (no API key, error, or skipped item) still
+  // gets a pin at the centre of the country named in its location/headline. These
+  // are not cached, so a later AI answer can replace them with a better position.
+  needed.forEach((e) => {
+    if (result.has(e.id)) return;
+    const fb = fallbackCoords(e.location, e.headline, e.summary);
+    if (fb) result.set(e.id, fb);
+  });
 
   return result;
 }
