@@ -1,4 +1,5 @@
 import Anthropic from '@anthropic-ai/sdk';
+import { fallbackGeocode } from '@/lib/place-centroids';
 
 export interface GeoEvent {
   id: string;
@@ -7,13 +8,27 @@ export interface GeoEvent {
   summary: string | null;
 }
 
+type CoordMap = Record<string, { lat: number; lng: number }>;
+
+// Fill in every event the AI did not place with the offline country/region lookup,
+// so the globe keeps its pins when the AI geocoder is down (no key, no credit, errors).
+function withFallback(events: GeoEvent[], coords: CoordMap): CoordMap {
+  const out: CoordMap = { ...coords };
+  for (const e of events) {
+    if (out[e.id]) continue;
+    const at = fallbackGeocode(e);
+    if (at) out[e.id] = at;
+  }
+  return out;
+}
+
 export async function POST(req: Request) {
   const { events } = (await req.json()) as { events?: GeoEvent[] };
   if (!events?.length) return Response.json({});
 
   if (!process.env.ANTHROPIC_API_KEY) {
-    console.warn('AI geocode disabled — ANTHROPIC_API_KEY is not set');
-    return Response.json({});
+    console.warn('AI geocode disabled — ANTHROPIC_API_KEY is not set; using offline fallback');
+    return Response.json(withFallback(events, {}));
   }
 
   // Build a numbered list for Claude — include location when known, otherwise
@@ -75,7 +90,7 @@ export async function POST(req: Request) {
 
     const msg = await stream.finalMessage();
     const toolBlock = msg.content.find((b) => b.type === 'tool_use');
-    if (!toolBlock || toolBlock.type !== 'tool_use') return Response.json({});
+    if (!toolBlock || toolBlock.type !== 'tool_use') return Response.json(withFallback(events, {}));
 
     const { results } = toolBlock.input as {
       results: Array<{ index: number; lat: number; lng: number }>;
@@ -86,15 +101,15 @@ export async function POST(req: Request) {
     }
 
     // Map results back to event ids by index
-    const coordMap: Record<string, { lat: number; lng: number }> = {};
+    const coordMap: CoordMap = {};
     results.forEach((r) => {
       const ev = events[r.index];
       if (ev) coordMap[ev.id] = { lat: r.lat, lng: r.lng };
     });
 
-    return Response.json(coordMap);
+    return Response.json(withFallback(events, coordMap));
   } catch (err) {
-    console.error('AI geocode failed:', err);
-    return Response.json({});
+    console.error('AI geocode failed; using offline fallback:', err);
+    return Response.json(withFallback(events, {}));
   }
 }
