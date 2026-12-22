@@ -3,6 +3,9 @@ import { ApiError } from './errors';
 
 const BASE = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:8080';
 
+/** Fired when the API rejects the stored session; AuthContext listens and signs out. */
+export const SESSION_EXPIRED = 'auth:session-expired';
+
 function token(): string | null {
   if (typeof window === 'undefined') return null;
   return localStorage.getItem('token');
@@ -18,6 +21,8 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
 
   const res = await fetch(`${BASE}${path}`, { ...init, headers });
   if (!res.ok) {
+    // The API no longer accepts this session (expired, or the password changed): sign out.
+    if (res.status === 401 && jwt) window.dispatchEvent(new Event(SESSION_EXPIRED));
     const body = await res.text();
     let detail = `HTTP ${res.status}`;
     try {

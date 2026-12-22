@@ -9,5 +9,5 @@ import java.util.Optional;
 
 public interface CrisisRepository extends JpaRepository<Crisis, Long> {
     List<Crisis> findByStatus(CrisisStatus status);
-    Optional<Crisis> findByNameIgnoreCase(String name);
+    Optional<Crisis> findFirstByNameIgnoreCase(String name);
 }

@@ -21,6 +21,7 @@ import java.time.Duration;
 import java.util.Base64;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 
@@ -70,6 +71,17 @@ public class EmailService {
             log.warn("Email service disabled — set RESEND_API_KEY to enable notifications");
     }
 
+    /**
+     * Offers are emailed to real organisations with the user's address as contact, so that address
+     * must be proven first. Skipped while email is not configured, since nobody could verify then.
+     */
+    public void requireVerifiedSender(User user) {
+        if (available && !user.isEmailVerified()) {
+            throw new IllegalStateException(
+                    "Please confirm your email address first — use the link we sent you when you joined.");
+        }
+    }
+
     // ── Public API ─────────────────────────────────────────────────────────────
 
     /**
@@ -108,7 +120,7 @@ public class EmailService {
 
                 List<String> orgRecipients;
                 if (selectedOrgEmails != null && !selectedOrgEmails.isEmpty()) {
-                    orgRecipients = devRecipient != null ? List.of(devRecipient) : selectedOrgEmails;
+                    orgRecipients = selectedRecipients(contacts, selectedOrgEmails);
                 } else {
                     orgRecipients = recipientsFor(contacts);
                 }
@@ -168,7 +180,7 @@ public class EmailService {
     }
 
     public void notifyOrgsOfVolunteerOffer(
-            String crisisName, String crisisType, String crisisSeverity, String crisisLocation,
+            Long crisisId, String crisisName, String crisisType, String crisisSeverity, String crisisLocation,
             String volunteerName, String volunteerEmail,
             String message, List<String> skills, int capacity,
             List<String> selectedOrgEmails) {
@@ -177,7 +189,7 @@ public class EmailService {
         Thread.ofVirtual().start(() -> {
             try {
                 List<String> orgRecipients = (selectedOrgEmails != null && !selectedOrgEmails.isEmpty())
-                        ? (devRecipient != null ? List.of(devRecipient) : selectedOrgEmails)
+                        ? selectedRecipients(crisisId != null ? contactService.getContacts(crisisId) : null, selectedOrgEmails)
                         : List.of();
 
                 if (!orgRecipients.isEmpty()) {
@@ -189,7 +201,7 @@ public class EmailService {
 
                 String receiptSubject = "Thank you, %s — your offer for \"%s\" is confirmed 🌍".formatted(volunteerName, crisisName);
                 String receiptHtml    = buildVolunteerReceiptHtml(volunteerName, crisisName,
-                        crisisLocation, message, skills, capacity, selectedOrgEmails);
+                        crisisLocation, message, skills, capacity, orgRecipients);
                 send(userRecipient(volunteerEmail), receiptSubject, receiptHtml);
 
             } catch (Exception e) {
@@ -207,6 +219,23 @@ public class EmailService {
                 .filter(e -> e != null && !e.isBlank())
                 .distinct()
                 .toList();
+    }
+
+    /**
+     * Keeps only the chosen addresses that belong to organisations we list. Without this check any
+     * account could use our domain to email strangers. If the crisis contacts were refreshed since
+     * the user picked, none may match: fall back to the current contacts so the offer still arrives.
+     */
+    private List<String> selectedRecipients(CrisisContacts contacts, List<String> selected) {
+        if (devRecipient != null) return List.of(devRecipient);
+        List<String> listed = contacts != null ? recipientsFor(contacts) : List.of();
+        Set<String> allowed = new HashSet<>(CrisisContactService.GLOBAL_CONTACT_EMAILS);
+        listed.forEach(e -> allowed.add(e.toLowerCase(Locale.ROOT)));
+        List<String> valid = selected.stream()
+                .filter(e -> e != null && allowed.contains(e.toLowerCase(Locale.ROOT)))
+                .distinct()
+                .toList();
+        return valid.isEmpty() ? listed : valid;
     }
 
     private String userRecipient(String realEmail) {
@@ -234,12 +263,12 @@ public class EmailService {
                     .build();
             HttpResponse<String> res = httpClient.send(req, HttpResponse.BodyHandlers.ofString());
             if (res.statusCode() >= 200 && res.statusCode() < 300) {
-                log.info("Email sent to {} — {}", to, subject);
+                log.info("Email sent");
             } else {
-                log.warn("Resend returned {} for {}: {}", res.statusCode(), to, res.body());
+                log.warn("Resend returned {}: {}", res.statusCode(), res.body());
             }
         } catch (Exception e) {
-            log.warn("Failed to send email to {}: {}", to, e.getMessage());
+            log.warn("Failed to send email: {}", e.getMessage());
         }
     }
 

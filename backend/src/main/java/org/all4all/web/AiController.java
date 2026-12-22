@@ -1,5 +1,6 @@
 package org.all4all.web;
 
+import jakarta.validation.Valid;
 import org.all4all.dto.NewsDtos.CrisisBriefRequest;
 import org.all4all.dto.NewsDtos.CrisisBriefResponse;
 import org.all4all.dto.NewsDtos.CrisisBriefSummary;
@@ -23,22 +24,22 @@ public class AiController {
     }
 
     @PostMapping("/crisis-brief")
-    public CrisisBriefResponse crisisBrief(@RequestBody CrisisBriefRequest req) {
+    public CrisisBriefResponse crisisBrief(@Valid @RequestBody CrisisBriefRequest req) {
         return aiService.generateBrief(req);
     }
 
     @PostMapping("/crisis-brief-summary")
-    public CrisisBriefSummary crisisBriefSummary(@RequestBody CrisisBriefRequest req) {
+    public CrisisBriefSummary crisisBriefSummary(@Valid @RequestBody CrisisBriefRequest req) {
         return aiService.generateBriefSummary(req);
     }
 
     @PostMapping("/help-request-brief")
-    public HelpRequestBriefResponse helpRequestBrief(@RequestBody HelpRequestBriefRequest req) {
+    public HelpRequestBriefResponse helpRequestBrief(@Valid @RequestBody HelpRequestBriefRequest req) {
         return aiService.generateHelpRequestBrief(req);
     }
 
     @PostMapping("/help-request-brief-summary")
-    public HelpRequestBriefSummary helpRequestBriefSummary(@RequestBody HelpRequestBriefRequest req) {
+    public HelpRequestBriefSummary helpRequestBriefSummary(@Valid @RequestBody HelpRequestBriefRequest req) {
         return aiService.generateHelpRequestBriefSummary(req);
     }
 }

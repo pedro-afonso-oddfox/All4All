@@ -6,66 +6,77 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
+import org.springframework.web.util.UrlPathHelper;
 
 import java.io.IOException;
-import java.time.Instant;
-import java.util.ArrayDeque;
-import java.util.Deque;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Simple in-memory rate limiter for sensitive auth endpoints.
- * Allows 10 requests per minute per IP address.
+ * In-memory, per-IP rate limiter. Each group of endpoints has its own allowance, strictest where a
+ * request can guess a password, send an email or spend AI credit. Reads are not limited.
  */
 @Component
 public class RateLimitFilter extends OncePerRequestFilter {
 
-    private static final int MAX_REQUESTS = 10;
-    private static final long WINDOW_MS = 60_000L;
+    enum Limit {
+        AUTH(10, 60_000L),
+        EMAIL(10, 600_000L),
+        AI(20, 60_000L),
+        WRITE(60, 60_000L);
 
-    private final Map<String, Deque<Long>> requestLog = new ConcurrentHashMap<>();
+        final int maxRequests;
+        final long windowMs;
 
-    @Override
-    protected boolean shouldNotFilter(HttpServletRequest request) {
-        String path = request.getServletPath();
-        return !path.startsWith("/api/auth/login")
-                && !path.startsWith("/api/auth/register")
-                && !path.startsWith("/api/auth/forgot-password")
-                && !path.startsWith("/api/auth/reset-password");
+        Limit(int maxRequests, long windowMs) {
+            this.maxRequests = maxRequests;
+            this.windowMs = windowMs;
+        }
+    }
+
+    private record Window(long expiresAt, int count) {}
+
+    /** Expired windows are purged past this size, so the map cannot grow without bound. */
+    private static final int PURGE_THRESHOLD = 10_000;
+
+    /** Decodes the path, so an encoded URL cannot dodge its limit. */
+    private static final UrlPathHelper PATHS = new UrlPathHelper();
+
+    private final Map<String, Window> windows = new ConcurrentHashMap<>();
+
+    static Limit limitFor(String method, String path) {
+        if (method.equals("OPTIONS")) return null;
+        if (path.startsWith("/api/auth/")) return Limit.AUTH;
+        if (method.equals("GET") || method.equals("HEAD")) return null;
+        if (path.startsWith("/api/ai/")) return Limit.AI;
+        if (method.equals("POST") && (path.contains("/volunteer")
+                || path.startsWith("/api/donations")
+                || path.startsWith("/api/applications"))) return Limit.EMAIL;
+        return Limit.WRITE;
     }
 
     @Override
     protected void doFilterInternal(HttpServletRequest request,
                                     HttpServletResponse response,
                                     FilterChain chain) throws ServletException, IOException {
-        String ip = resolveClientIp(request);
-        long now = Instant.now().toEpochMilli();
-
-        Deque<Long> timestamps = requestLog.computeIfAbsent(ip, k -> new ArrayDeque<>());
-
-        synchronized (timestamps) {
-            // Evict entries older than the window
-            while (!timestamps.isEmpty() && now - timestamps.peekFirst() > WINDOW_MS) {
-                timestamps.pollFirst();
+        Limit limit = limitFor(request.getMethod(), PATHS.getPathWithinApplication(request));
+        if (limit != null) {
+            long now = System.currentTimeMillis();
+            if (windows.size() > PURGE_THRESHOLD) {
+                windows.values().removeIf(w -> w.expiresAt() <= now);
             }
-            if (timestamps.size() >= MAX_REQUESTS) {
+            Window window = windows.compute(limit + "|" + ClientIp.resolve(request), (k, w) ->
+                    w == null || w.expiresAt() <= now
+                            ? new Window(now + limit.windowMs, 1)
+                            : new Window(w.expiresAt(), w.count() + 1));
+            if (window.count() > limit.maxRequests) {
                 response.setStatus(429);
+                response.setHeader("Retry-After", String.valueOf(Math.max(1, (window.expiresAt() - now) / 1000)));
                 response.setContentType("application/json");
                 response.getWriter().write("{\"detail\":\"Too many requests — please wait a minute and try again.\"}");
                 return;
             }
-            timestamps.addLast(now);
         }
-
         chain.doFilter(request, response);
-    }
-
-    private String resolveClientIp(HttpServletRequest request) {
-        String forwarded = request.getHeader("X-Forwarded-For");
-        if (forwarded != null && !forwarded.isBlank()) {
-            return forwarded.split(",")[0].trim();
-        }
-        return request.getRemoteAddr();
     }
 }

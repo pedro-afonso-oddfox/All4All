@@ -12,22 +12,22 @@ public final class AuthDtos {
     private AuthDtos() {}
 
     public record RegisterRequest(
-            @Email @NotBlank String email,
-            @NotBlank @Size(min = 8, max = 100)
+            @Email @NotBlank @Size(max = 255) String email,
+            @NotBlank @Size(min = 8, max = 72)
             @Pattern(regexp = ".*[A-Za-z].*", message = "Password must contain at least one letter")
             @Pattern(regexp = ".*[0-9!@#$%^&*].*", message = "Password must contain a number or special character")
             String password,
-            @NotBlank String fullName,
+            @NotBlank @Size(max = 255) String fullName,
             @NotNull Role role,
-            String phone,
-            String organization,
-            String location,
+            @Size(max = 50) String phone,
+            @Size(max = 255) String organization,
+            @Size(max = 255) String location,
             @AssertTrue(message = "You must accept the terms and privacy policy to register")
             boolean consentGiven) {}
 
     public record LoginRequest(
-            @Email @NotBlank String email,
-            @NotBlank String password) {}
+            @Email @NotBlank @Size(max = 255) String email,
+            @NotBlank @Size(max = 1000) String password) {}
 
     public record AuthResponse(
             String token,
@@ -38,11 +38,14 @@ public final class AuthDtos {
             boolean emailVerified) {}
 
     public record ForgotPasswordRequest(
-            @Email @NotBlank String email) {}
+            @Email @NotBlank @Size(max = 255) String email) {}
 
     public record ResetPasswordRequest(
-            @NotBlank String token,
-            @NotBlank @Size(min = 8, max = 100) String newPassword) {}
+            @NotBlank @Size(max = 200) String token,
+            @NotBlank @Size(min = 8, max = 72)
+            @Pattern(regexp = ".*[A-Za-z].*", message = "Password must contain at least one letter")
+            @Pattern(regexp = ".*[0-9!@#$%^&*].*", message = "Password must contain a number or special character")
+            String newPassword) {}
 
     public record MessageResponse(String message) {}
 }

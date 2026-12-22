@@ -14,6 +14,10 @@ allforall:
   anthropic:
     api-key: ${ANTHROPIC_API_KEY:}
     model: claude-opus-4-8
+    max-public-calls-per-hour: ${AI_MAX_PUBLIC_CALLS_PER_HOUR:300}
+  cors:
+    # Production site plus this Vercel team's preview deployments
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:https://allforall.help,https://*.allforall.help,https://*-all-for-all.vercel.app}
   resend:
     api-key: ${RESEND_API_KEY:}
   email:
@@ -46,6 +50,8 @@ spring:
       path: /h2-console
 
 allforall:
+  cors:
+    allowed-origins: "http://localhost:[*],http://127.0.0.1:[*]"
   seed: true  # load DataSeeder sample data on startup
   email:
     dev-recipient: ${DEV_EMAIL:}  # set in .env to redirect all emails to yourself

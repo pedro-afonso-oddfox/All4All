@@ -1,4 +1,5 @@
 import Anthropic from '@anthropic-ai/sdk';
+import { isCrossSite, rateLimited } from '@/lib/ai-guard';
 import { fallbackGeocode } from '@/lib/place-centroids';
 
 export interface GeoEvent {
@@ -22,13 +23,41 @@ function withFallback(events: GeoEvent[], coords: CoordMap): CoordMap {
   return out;
 }
 
+// The page only ever asks for the crises and live events on screen.
+const MAX_EVENTS = 500;
+const MAX_AI_EVENTS = 100;
+
+const text = (value: unknown, max: number) => (typeof value === 'string' ? value.slice(0, max) : null);
+
+function parseEvents(body: unknown): GeoEvent[] {
+  const events = (body as { events?: unknown } | null)?.events;
+  if (!Array.isArray(events)) return [];
+  return events.slice(0, MAX_EVENTS).flatMap((e) => {
+    const id = text(e?.id, 100);
+    if (!id) return [];
+    return [{
+      id,
+      headline: text(e.headline, 300) ?? '',
+      location: text(e.location, 200),
+      summary: text(e.summary, 300),
+    }];
+  });
+}
+
 export async function POST(req: Request) {
-  const { events } = (await req.json()) as { events?: GeoEvent[] };
-  if (!events?.length) return Response.json({});
+  if (isCrossSite(req)) return Response.json({ error: 'Forbidden' }, { status: 403 });
+
+  const all = parseEvents(await req.json().catch(() => null));
+  if (!all.length) return Response.json({});
+
+  // Over the limit the map still works, just with the offline lookup.
+  if (rateLimited(req, 'geocode', 10)) return Response.json(withFallback(all, {}));
+  // Events past the AI cap are placed by the offline lookup.
+  const events = all.slice(0, MAX_AI_EVENTS);
 
   if (!process.env.ANTHROPIC_API_KEY) {
     console.warn('AI geocode disabled — ANTHROPIC_API_KEY is not set; using offline fallback');
-    return Response.json(withFallback(events, {}));
+    return Response.json(withFallback(all, {}));
   }
 
   // Build a numbered list for Claude — include location when known, otherwise
@@ -90,7 +119,7 @@ export async function POST(req: Request) {
 
     const msg = await stream.finalMessage();
     const toolBlock = msg.content.find((b) => b.type === 'tool_use');
-    if (!toolBlock || toolBlock.type !== 'tool_use') return Response.json(withFallback(events, {}));
+    if (!toolBlock || toolBlock.type !== 'tool_use') return Response.json(withFallback(all, {}));
 
     const { results } = toolBlock.input as {
       results: Array<{ index: number; lat: number; lng: number }>;
@@ -107,9 +136,9 @@ export async function POST(req: Request) {
       if (ev) coordMap[ev.id] = { lat: r.lat, lng: r.lng };
     });
 
-    return Response.json(withFallback(events, coordMap));
+    return Response.json(withFallback(all, coordMap));
   } catch (err) {
     console.error('AI geocode failed; using offline fallback:', err);
-    return Response.json(withFallback(events, {}));
+    return Response.json(withFallback(all, {}));
   }
 }

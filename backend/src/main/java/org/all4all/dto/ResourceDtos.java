@@ -2,21 +2,23 @@ package org.all4all.dto;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.PositiveOrZero;
+import jakarta.validation.constraints.Size;
 import org.all4all.domain.enums.ResourceCategory;
 
 public final class ResourceDtos {
     private ResourceDtos() {}
 
     public record ResourceRequest(
-            @NotBlank String name,
+            @NotBlank @Size(max = 255) String name,
             @NotNull ResourceCategory category,
-            Integer quantity,
-            Integer quantityAvailable,
-            String unit,
+            @PositiveOrZero Integer quantity,
+            @PositiveOrZero Integer quantityAvailable,
+            @Size(max = 50) String unit,
             Long ownerProviderId,
             Boolean available,
-            String location,
-            String description) {}
+            @Size(max = 255) String location,
+            @Size(max = 255) String description) {}
 
     public record ResourceResponse(
             Long id,

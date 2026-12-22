@@ -1,6 +1,7 @@
 package org.all4all.dto;
 
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 import org.all4all.domain.enums.DeploymentStatus;
 
 import java.time.Instant;
@@ -10,7 +11,7 @@ public final class DeploymentDtos {
 
     public record StatusUpdateRequest(
             @NotNull DeploymentStatus status,
-            String notes) {}
+            @Size(max = 500) String notes) {}
 
     public record DeploymentResponse(
             Long id,

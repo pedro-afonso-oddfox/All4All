@@ -2,6 +2,7 @@ package org.all4all.service;
 
 import org.all4all.domain.User;
 import org.all4all.repository.DonationRepository;
+import org.all4all.repository.ProviderRepository;
 import org.all4all.repository.UserRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -16,10 +17,13 @@ public class UserService {
 
     private final UserRepository userRepository;
     private final DonationRepository donationRepository;
+    private final ProviderRepository providerRepository;
 
-    public UserService(UserRepository userRepository, DonationRepository donationRepository) {
+    public UserService(UserRepository userRepository, DonationRepository donationRepository,
+                       ProviderRepository providerRepository) {
         this.userRepository = userRepository;
         this.donationRepository = donationRepository;
+        this.providerRepository = providerRepository;
     }
 
     /** GDPR right to erasure — anonymises personal data and marks the account deleted. */
@@ -41,6 +45,21 @@ public class UserService {
         user.setConsentIpAddress(null);
         user.setDeleted(true);
         userRepository.save(user);
+
+        // The provider profile is public, so it has to be erased too
+        providerRepository.findByUserId(user.getId()).ifPresent(p -> {
+            p.setDisplayName("Deleted User");
+            p.setBio(null);
+            p.setLocation(null);
+            p.setLatitude(null);
+            p.setLongitude(null);
+            p.setLinkedinUrl(null);
+            p.setLicenseNumber(null);
+            p.getSkills().clear();
+            p.getCategories().clear();
+            p.setAvailable(false);
+            providerRepository.save(p);
+        });
     }
 
     /** GDPR right to portability — returns all stored personal data. */

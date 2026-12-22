@@ -2,6 +2,7 @@ package org.all4all.dto;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.Size;
 import org.all4all.domain.enums.TeamStatus;
 
 import java.util.Set;
@@ -10,10 +11,10 @@ public final class TeamDtos {
     private TeamDtos() {}
 
     public record TeamRequest(
-            @NotBlank String name,
+            @NotBlank @Size(max = 255) String name,
             Long crisisId,
             TeamStatus status,
-            String notes) {}
+            @Size(max = 255) String notes) {}
 
     public record MemberIdsRequest(@NotEmpty Set<Long> providerIds) {}
 

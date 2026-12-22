@@ -1,3 +1,4 @@
+import { jsonLd } from '@/lib/json-ld';
 import { SITE_URL } from '@/lib/site';
 
 interface Crumb {
@@ -22,7 +23,7 @@ export default function BreadcrumbJsonLd({ crumbs }: { crumbs: Crumb[] }) {
   return (
     <script
       type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
+      dangerouslySetInnerHTML={{ __html: jsonLd(schema) }}
     />
   );
 }

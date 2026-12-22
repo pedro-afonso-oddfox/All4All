@@ -4,13 +4,14 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { auth } from '@/lib/api';
 import { friendlyMessage } from '@/lib/errors';
+import { safeReturnTo } from '@/lib/safe-url';
 import { useAuth } from '@/contexts/AuthContext';
 
 function LoginForm() {
   const router = useRouter();
   const { login } = useAuth();
   const searchParams = useSearchParams();
-  const returnTo = searchParams.get('returnTo') || '/dashboard';
+  const returnTo = safeReturnTo(searchParams.get('returnTo'), '/dashboard');
 
   const [form, setForm] = useState({ email: '', password: '' });
   const [loading, setLoading] = useState(false);

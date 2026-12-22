@@ -7,8 +7,10 @@ import org.all4all.dto.NewsDtos.NewsEvent;
 import org.all4all.repository.CrisisRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.http.HttpStatus;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
@@ -49,6 +51,8 @@ public class NewsService {
             "https://reliefweb.int/updates/rss.xml"
     );
 
+    private static final int MAX_SUBSCRIBERS = 1000;
+
     private final AiCrisisAnalyzerService analyzer;
     private final CrisisRepository crisisRepository;
     private final HttpClient httpClient;
@@ -88,6 +92,9 @@ public class NewsService {
     }
 
     public SseEmitter subscribe() {
+        if (emitters.size() >= MAX_SUBSCRIBERS) {
+            throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "Live feed is full");
+        }
         SseEmitter emitter = new SseEmitter(300_000L);
         emitters.add(emitter);
         emitter.onCompletion(() -> emitters.remove(emitter));
@@ -201,7 +208,7 @@ public class NewsService {
             Element el = (Element) items.item(i);
             String title = text(el, "title");
             String link = text(el, "link");
-            if (title != null && link != null) {
+            if (title != null && link != null && link.startsWith("http")) {
                 result.add(new RssItem(title, link, stripHtml(text(el, "description"))));
             }
         }

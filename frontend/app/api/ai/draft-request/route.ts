@@ -1,12 +1,26 @@
 import Anthropic from '@anthropic-ai/sdk';
+import { isCrossSite, isSignedIn, rateLimited } from '@/lib/ai-guard';
+
+const MAX_DESCRIPTION = 4000;
 
 const client = new Anthropic();
 
 export async function POST(req: Request) {
+  if (isCrossSite(req)) return Response.json({ error: 'Forbidden' }, { status: 403 });
+  if (rateLimited(req, 'draft', 10)) {
+    return Response.json({ error: 'Too many requests. Please wait a minute.' }, { status: 429 });
+  }
+  if (!(await isSignedIn(req))) {
+    return Response.json({ error: 'Please sign in again to use the AI drafter.' }, { status: 401 });
+  }
   try {
     const { description } = (await req.json()) as { description?: string };
-    if (!description?.trim()) {
+    if (typeof description !== 'string' || !description.trim()) {
       return Response.json({ error: 'Description required' }, { status: 400 });
+    }
+
+    if (description.length > MAX_DESCRIPTION) {
+      return Response.json({ error: `Please keep it under ${MAX_DESCRIPTION} characters.` }, { status: 413 });
     }
 
     const stream = client.messages.stream({

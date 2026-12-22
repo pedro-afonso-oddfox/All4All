@@ -39,13 +39,13 @@ public class TeamController {
     }
 
     @GetMapping
-    @PreAuthorize("isAuthenticated()")
+    @PreAuthorize("hasAnyRole('ADMIN','COORDINATOR')")
     public List<TeamResponse> list(@RequestParam(required = false) Long crisisId) {
         return crisisId != null ? teamService.findByCrisis(crisisId) : teamService.findAll();
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("isAuthenticated()")
+    @PreAuthorize("hasAnyRole('ADMIN','COORDINATOR')")
     public TeamResponse get(@PathVariable Long id) {
         return teamService.get(id);
     }

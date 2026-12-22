@@ -45,6 +45,7 @@ public class DonationService {
 
     public DonationResponse create(DonationRequest req) {
         User donor = currentUser();
+        emailService.requireVerifiedSender(donor);
         Donation d = new Donation();
         d.setDonor(donor);
         d.setType(req.type());

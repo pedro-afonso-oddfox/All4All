@@ -38,17 +38,17 @@ public class ProviderService {
 
     @Transactional(readOnly = true)
     public List<ProviderResponse> findAll() {
-        return providerRepository.findAll().stream().map(this::toResponse).toList();
+        return providerRepository.findAll().stream().map(this::toPublicResponse).toList();
     }
 
     @Transactional(readOnly = true)
     public List<ProviderResponse> findAvailable() {
-        return providerRepository.findByAvailableTrue().stream().map(this::toResponse).toList();
+        return providerRepository.findByAvailableTrue().stream().map(this::toPublicResponse).toList();
     }
 
     @Transactional(readOnly = true)
     public ProviderResponse get(Long id) {
-        return toResponse(require(id));
+        return toPublicResponse(require(id));
     }
 
     @Transactional(readOnly = true)
@@ -69,7 +69,16 @@ public class ProviderService {
                 .orElseThrow(() -> new EntityNotFoundException("Provider not found: " + id));
     }
 
-    ProviderResponse toResponse(Provider p) {
+    /** Profiles are readable without an account, so the licence number stays out of them. */
+    private ProviderResponse toPublicResponse(Provider p) {
+        return toResponse(p, null);
+    }
+
+    private ProviderResponse toResponse(Provider p) {
+        return toResponse(p, p.getLicenseNumber());
+    }
+
+    private ProviderResponse toResponse(Provider p, String licenseNumber) {
         return new ProviderResponse(
                 p.getId(),
                 p.getUser() != null ? p.getUser().getId() : null,
@@ -84,7 +93,7 @@ public class ProviderService {
                 p.getRatingCount(),
                 p.getVerificationTier(),
                 p.getLinkedinUrl(),
-                p.getLicenseNumber());
+                licenseNumber);
     }
 
     private void apply(Provider p, ProviderRequest req) {

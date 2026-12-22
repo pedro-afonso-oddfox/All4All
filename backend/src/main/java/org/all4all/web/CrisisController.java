@@ -71,7 +71,7 @@ public class CrisisController {
 
     @PostMapping("/from-news-event")
     @ResponseStatus(HttpStatus.CREATED)
-    public CrisisResponse fromNewsEvent(@RequestBody NewsEventPromoteRequest req) {
+    public CrisisResponse fromNewsEvent(@Valid @RequestBody NewsEventPromoteRequest req) {
         return crisisService.fromNewsEvent(req);
     }
 
@@ -83,13 +83,14 @@ public class CrisisController {
     @PostMapping("/{id}/volunteer")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @PreAuthorize("isAuthenticated()")
-    public void volunteer(@PathVariable Long id, @RequestBody VolunteerOfferRequest req) {
+    public void volunteer(@PathVariable Long id, @Valid @RequestBody VolunteerOfferRequest req) {
         String email = SecurityContextHolder.getContext().getAuthentication().getName();
         User user = userRepository.findByEmail(email)
                 .orElseThrow(() -> new EntityNotFoundException("User not found"));
         CrisisResponse crisis = crisisService.get(id);
+        emailService.requireVerifiedSender(user);
         emailService.notifyOrgsOfVolunteerOffer(
-                crisis.name(), crisis.type().name(), crisis.severity().name(), crisis.location(),
+                id, crisis.name(), crisis.type().name(), crisis.severity().name(), crisis.location(),
                 user.getFullName(), user.getEmail(),
                 req.message(), req.skills(), req.capacity(), req.selectedOrgEmails());
     }
@@ -97,12 +98,13 @@ public class CrisisController {
     @PostMapping("/volunteer/direct")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @PreAuthorize("isAuthenticated()")
-    public void volunteerDirect(@RequestBody DirectVolunteerRequest req) {
+    public void volunteerDirect(@Valid @RequestBody DirectVolunteerRequest req) {
         String email = SecurityContextHolder.getContext().getAuthentication().getName();
         User user = userRepository.findByEmail(email)
                 .orElseThrow(() -> new EntityNotFoundException("User not found"));
+        emailService.requireVerifiedSender(user);
         emailService.notifyOrgsOfVolunteerOffer(
-                req.crisisName(), req.crisisType(), req.severity(), req.crisisLocation(),
+                null, req.crisisName(), req.crisisType(), req.severity(), req.crisisLocation(),
                 user.getFullName(), user.getEmail(),
                 req.message(), req.skills(), req.capacity(), req.selectedOrgEmails());
     }

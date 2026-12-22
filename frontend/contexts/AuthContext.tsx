@@ -1,5 +1,6 @@
 'use client';
 import { createContext, useContext, useEffect, useState, ReactNode } from 'react';
+import { SESSION_EXPIRED } from '@/lib/api';
 import type { AuthResponse, Role } from '@/lib/types';
 
 interface AuthState {
@@ -31,6 +32,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const stored = localStorage.getItem('auth');
     if (stored) setState(JSON.parse(stored));
     setAuthLoaded(true);
+  }, []);
+
+  useEffect(() => {
+    window.addEventListener(SESSION_EXPIRED, logout);
+    return () => window.removeEventListener(SESSION_EXPIRED, logout);
   }, []);
 
   function login(data: AuthResponse) {

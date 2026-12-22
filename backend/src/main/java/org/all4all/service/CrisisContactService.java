@@ -24,12 +24,18 @@ import java.net.http.HttpResponse;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 @Service
 public class CrisisContactService {
 
     private static final Logger log = LoggerFactory.getLogger(CrisisContactService.class);
+
+    /** Always-active organisations offered when a crisis has no contacts of its own
+     *  (same list as frontend/lib/crisis-contacts.ts). Lower case. */
+    static final Set<String> GLOBAL_CONTACT_EMAILS = Set.of(
+            "ochagva@un.org", "secretariat@ifrc.org", "inf@who.int", "unhcrwashington@unhcr.org");
 
     private final CrisisRepository crisisRepository;
     private final ObjectMapper objectMapper;

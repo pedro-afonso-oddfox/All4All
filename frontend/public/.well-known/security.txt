@@ -1,4 +1,4 @@
-Contact: mailto:security@alfforall.help
-Expires: 2027-01-01T00:00:00.000Z
-Preferred-Languages: en
-Policy: https://alfforall.help/security-policy
+Contact: mailto:talktous@allforall.help
+Expires: 2027-12-01T00:00:00.000Z
+Preferred-Languages: en, pt
+Canonical: https://www.allforall.help/.well-known/security.txt

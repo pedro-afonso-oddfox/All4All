@@ -28,6 +28,7 @@ public class AiCrisisAnalyzerService {
     private static final Logger log = LoggerFactory.getLogger(AiCrisisAnalyzerService.class);
 
     private final ObjectMapper objectMapper;
+    private final AiBudget budget;
     private final TtlCache<CrisisBriefRequest, CrisisBriefResponse> briefCache =
             new TtlCache<>(java.time.Duration.ofHours(24).toMillis());
     private final TtlCache<HelpRequestBriefRequest, HelpRequestBriefResponse> helpRequestBriefCache =
@@ -41,8 +42,10 @@ public class AiCrisisAnalyzerService {
 
     public AiCrisisAnalyzerService(
             @Value("${allforall.anthropic.api-key:}") String configuredKey,
-            ObjectMapper objectMapper) {
+            ObjectMapper objectMapper,
+            AiBudget budget) {
         this.objectMapper = objectMapper;
+        this.budget = budget;
         String apiKey = (configuredKey != null && !configuredKey.isBlank())
                 ? configuredKey
                 : System.getenv("ANTHROPIC_API_KEY");
@@ -66,7 +69,10 @@ public class AiCrisisAnalyzerService {
     // ── Crisis brief (AI-powered detail page) ────────────────────────────────
 
     public CrisisBriefResponse generateBrief(CrisisBriefRequest req) {
-        return briefCache.get(req, () -> doGenerateBrief(req));
+        return briefCache.get(req, () -> {
+            if (available) budget.spend();
+            return doGenerateBrief(req);
+        });
     }
 
     private CrisisBriefResponse doGenerateBrief(CrisisBriefRequest req) {
@@ -170,7 +176,10 @@ public class AiCrisisAnalyzerService {
     // ── Crisis brief summary (fast bullets — default view; full report is on-demand) ──
 
     public CrisisBriefSummary generateBriefSummary(CrisisBriefRequest req) {
-        return briefSummaryCache.get(req, () -> doGenerateBriefSummary(req));
+        return briefSummaryCache.get(req, () -> {
+            if (available) budget.spend();
+            return doGenerateBriefSummary(req);
+        });
     }
 
     private CrisisBriefSummary doGenerateBriefSummary(CrisisBriefRequest req) {
@@ -262,7 +271,10 @@ public class AiCrisisAnalyzerService {
     // ── Help-request brief (volunteer-facing detail page) ─────────────────────
 
     public HelpRequestBriefResponse generateHelpRequestBrief(HelpRequestBriefRequest req) {
-        return helpRequestBriefCache.get(req, () -> doGenerateHelpRequestBrief(req));
+        return helpRequestBriefCache.get(req, () -> {
+            if (available) budget.spend();
+            return doGenerateHelpRequestBrief(req);
+        });
     }
 
     private HelpRequestBriefResponse doGenerateHelpRequestBrief(HelpRequestBriefRequest req) {
@@ -356,7 +368,10 @@ public class AiCrisisAnalyzerService {
     // ── Help-request brief summary (fast bullets — default view) ──────────────
 
     public HelpRequestBriefSummary generateHelpRequestBriefSummary(HelpRequestBriefRequest req) {
-        return helpRequestBriefSummaryCache.get(req, () -> doGenerateHelpRequestBriefSummary(req));
+        return helpRequestBriefSummaryCache.get(req, () -> {
+            if (available) budget.spend();
+            return doGenerateHelpRequestBriefSummary(req);
+        });
     }
 
     private HelpRequestBriefSummary doGenerateHelpRequestBriefSummary(HelpRequestBriefRequest req) {

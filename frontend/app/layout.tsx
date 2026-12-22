@@ -4,6 +4,7 @@ import "./globals.css";
 import Navbar from "@/components/Navbar";
 import FooterWatermark from "@/components/FooterWatermark";
 import { AuthProvider } from "@/contexts/AuthContext";
+import { jsonLd } from "@/lib/json-ld";
 import { SITE_URL, TITLE_TEMPLATE } from "@/lib/site";
 
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
@@ -61,7 +62,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <head>
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(orgSchema) }}
+          dangerouslySetInnerHTML={{ __html: jsonLd(orgSchema) }}
         />
       </head>
       <body className="min-h-full flex flex-col bg-gray-50">

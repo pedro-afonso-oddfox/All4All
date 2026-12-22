@@ -8,6 +8,7 @@ import org.all4all.domain.enums.Severity;
 import org.all4all.dto.CrisisDtos.CrisisRequest;
 import org.all4all.dto.CrisisDtos.CrisisResponse;
 import org.all4all.dto.CrisisDtos.NewsEventPromoteRequest;
+import org.all4all.dto.NewsDtos.NewsEvent;
 import org.all4all.repository.CrisisRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -19,9 +20,11 @@ import java.util.List;
 public class CrisisService {
 
     private final CrisisRepository crisisRepository;
+    private final NewsService newsService;
 
-    public CrisisService(CrisisRepository crisisRepository) {
+    public CrisisService(CrisisRepository crisisRepository, NewsService newsService) {
         this.crisisRepository = crisisRepository;
+        this.newsService = newsService;
     }
 
     public CrisisResponse create(CrisisRequest req) {
@@ -30,20 +33,32 @@ public class CrisisService {
         return toResponse(crisisRepository.save(crisis));
     }
 
-    /** Idempotent: returns existing crisis if one with the same name already exists. */
+    /**
+     * Idempotent: returns existing crisis if one with the same name already exists. Any user can call
+     * this, so the crisis is built from our own copy of the event, never from what the client sent.
+     */
     public CrisisResponse fromNewsEvent(NewsEventPromoteRequest req) {
-        return crisisRepository.findByNameIgnoreCase(req.headline())
+        return crisisRepository.findFirstByNameIgnoreCase(truncate(req.headline(), 255))
                 .map(this::toResponse)
                 .orElseGet(() -> {
+                    NewsEvent event = newsService.getRecentEvents().stream()
+                            .filter(e -> e.headline().equals(req.headline()))
+                            .findFirst()
+                            .orElseThrow(() -> new IllegalStateException(
+                                    "This event is no longer in the live feed. Refresh and pick another crisis."));
                     Crisis c = new Crisis();
-                    c.setName(req.headline());
-                    c.setLocation(req.location());
-                    c.setDescription(req.summary());
+                    c.setName(truncate(event.headline(), 255));
+                    c.setLocation(truncate(event.location(), 255));
+                    c.setDescription(truncate(event.summary(), 2000));
                     c.setStatus(CrisisStatus.ACTIVE);
-                    c.setType(parseCrisisType(req.crisisType()));
-                    c.setSeverity(parseSeverity(req.severity()));
+                    c.setType(parseCrisisType(event.crisisType()));
+                    c.setSeverity(parseSeverity(event.severity()));
                     return toResponse(crisisRepository.save(c));
                 });
+    }
+
+    private static String truncate(String value, int max) {
+        return value == null || value.length() <= max ? value : value.substring(0, max);
     }
 
     private CrisisType parseCrisisType(String raw) {
