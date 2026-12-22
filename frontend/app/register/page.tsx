@@ -4,6 +4,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { auth, providers as providersApi } from '@/lib/api';
 import { friendlyMessage } from '@/lib/errors';
+import { safeReturnTo } from '@/lib/safe-url';
 import { useAuth } from '@/contexts/AuthContext';
 import type { Role } from '@/lib/types';
 import SkillPicker from '@/components/SkillPicker';
@@ -88,7 +89,7 @@ function RegisterForm() {
   const router = useRouter();
   const { login } = useAuth();
   const searchParams = useSearchParams();
-  const returnTo  = searchParams.get('returnTo') ?? '';
+  const returnTo  = safeReturnTo(searchParams.get('returnTo'));
   const roleParam = searchParams.get('role') as Role | null;
 
   const initialRole: Role =

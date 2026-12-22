@@ -1,5 +1,9 @@
 package org.all4all.dto;
 
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 import java.time.Instant;
 import java.util.List;
 
@@ -8,16 +12,16 @@ public final class NewsDtos {
 
     /** Input to the AI crisis-brief endpoint — all data comes from the feed, no DB read needed. */
     public record CrisisBriefRequest(
-            String name,
-            String crisisType,
-            String severity,
-            String location,
-            String description,
-            String summary,
-            java.util.List<String> resourcesNeeded,
-            java.util.List<String> professionsNeeded,
+            @NotBlank @Size(max = 1000) String name,
+            @Size(max = 50) String crisisType,
+            @Size(max = 50) String severity,
+            @Size(max = 500) String location,
+            @Size(max = 4000) String description,
+            @Size(max = 4000) String summary,
+            @Size(max = 100) List<@Size(max = 255) String> resourcesNeeded,
+            @Size(max = 100) List<@Size(max = 255) String> professionsNeeded,
             int estimatedAffected,
-            String sourceUrl) {}
+            @Size(max = 2000) String sourceUrl) {}
 
     /** AI-generated situation report returned to the front-end. */
     public record CrisisBriefResponse(
@@ -40,34 +44,34 @@ public final class NewsDtos {
 
     /** Input to the AI help-request-brief endpoint — comes from the help request record. */
     public record HelpRequestBriefRequest(
-            String title,
-            String description,
-            String category,
-            String urgency,
-            String location,
-            List<String> requiredSkills,
+            @NotBlank @Size(max = 500) String title,
+            @Size(max = 4000) String description,
+            @Size(max = 50) String category,
+            @Size(max = 50) String urgency,
+            @Size(max = 500) String location,
+            @Size(max = 100) List<@Size(max = 255) String> requiredSkills,
             int quantityNeeded,
             int quantityFulfilled,
-            String crisisName,
-            String crisisType) {}
+            @Size(max = 500) String crisisName,
+            @Size(max = 50) String crisisType) {}
 
     /** Sent by a provider who wants to volunteer for a crisis directly (no specific help-request). */
     public record VolunteerOfferRequest(
-            String message,
-            List<String> skills,
-            int capacity,
-            List<String> selectedOrgEmails) {}
+            @Size(max = 5000) String message,
+            @Size(max = 100) List<@Size(max = 255) String> skills,
+            @Min(0) @Max(100_000) int capacity,
+            @Size(max = 20) List<@Size(max = 255) String> selectedOrgEmails) {}
 
     /** Same as above but includes crisis context inline (for live events with no tracked crisis ID). */
     public record DirectVolunteerRequest(
-            String message,
-            List<String> skills,
-            int capacity,
-            List<String> selectedOrgEmails,
-            String crisisName,
-            String crisisType,
-            String severity,
-            String crisisLocation) {}
+            @Size(max = 5000) String message,
+            @Size(max = 100) List<@Size(max = 255) String> skills,
+            @Min(0) @Max(100_000) int capacity,
+            @Size(max = 20) List<@Size(max = 255) String> selectedOrgEmails,
+            @NotBlank @Size(max = 1000) String crisisName,
+            @Size(max = 50) String crisisType,
+            @Size(max = 50) String severity,
+            @Size(max = 500) String crisisLocation) {}
 
     /** AI-generated volunteer brief for a specific help request. */
     public record HelpRequestBriefResponse(

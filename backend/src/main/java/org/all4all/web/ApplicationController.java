@@ -1,8 +1,9 @@
 package org.all4all.web;
 
+import jakarta.validation.Valid;
 import org.all4all.domain.enums.ApplicationStatus;
-import org.all4all.dto.ApplicationDtos.ApplyRequest;
 import org.all4all.dto.ApplicationDtos.ApplicationResponse;
+import org.all4all.dto.ApplicationDtos.ApplyRequest;
 import org.all4all.service.ApplicationService;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -32,7 +33,7 @@ public class ApplicationController {
     @ResponseStatus(HttpStatus.CREATED)
     @PreAuthorize("hasRole('PROVIDER')")
     public ApplicationResponse apply(@PathVariable Long helpRequestId,
-                                     @RequestBody ApplyRequest req) {
+                                     @Valid @RequestBody ApplyRequest req) {
         return applicationService.apply(helpRequestId, req);
     }
 

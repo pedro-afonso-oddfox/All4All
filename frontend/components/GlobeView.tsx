@@ -19,6 +19,14 @@ const COLORS: Record<string, string> = {
   LOW:      '#22c55e',
 };
 
+/** Crisis names come from users and news feeds, so they must never be parsed as HTML. */
+function setLabelText(el: HTMLElement, text: string, selected: boolean) {
+  const span = document.createElement('span');
+  span.style.cssText = `font-size:11px;font-weight:${selected ? '700' : '500'};color:rgba(255,255,255,${selected ? '1' : '0.85'})`;
+  span.textContent = text;
+  el.replaceChildren(span);
+}
+
 function makeEl(pt: GlobePoint, selected: boolean, onClick: () => void): HTMLElement {
   const color = COLORS[pt.severity] ?? '#94a3b8';
   const short = pt.name.length > 20 ? pt.name.slice(0, 18) + '…' : pt.name;
@@ -44,7 +52,7 @@ function makeEl(pt: GlobePoint, selected: boolean, onClick: () => void): HTMLEle
     'transform-origin:bottom left',
     `opacity:${selected ? '1' : '0.95'}`,
   ].join(';');
-  el.innerHTML = `<span style="font-size:11px;font-weight:${selected ? '700' : '500'};color:rgba(255,255,255,${selected ? '1' : '0.85'})">${short}</span>`;
+  setLabelText(el, short, selected);
   el.addEventListener('click', (e) => { e.stopPropagation(); onClick(); });
   return el;
 }
@@ -160,7 +168,7 @@ export default function GlobeView({ points, selectedId, onSelect, userLocation }
       const short = pt.name.length > 20 ? pt.name.slice(0, 18) + '…' : pt.name;
       el.style.background = selected ? 'rgba(5,5,15,0.90)' : 'rgba(5,5,15,0.30)';
       el.style.opacity    = selected ? '1' : '0.95';
-      el.innerHTML = `<span style="font-size:11px;font-weight:${selected ? '700' : '500'};color:rgba(255,255,255,${selected ? '1' : '0.85'})">${short}</span>`;
+      setLabelText(el, short, selected);
       // re-attach border color (unchanged but makes the update self-contained)
       el.style.borderLeft = `3px solid ${color}`;
     };

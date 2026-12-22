@@ -1,6 +1,9 @@
 package org.all4all.dto;
 
+import jakarta.validation.constraints.DecimalMax;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
+import jakarta.validation.constraints.Size;
 import org.all4all.domain.enums.DonationStatus;
 import org.all4all.domain.enums.DonationType;
 import org.all4all.domain.enums.ResourceCategory;
@@ -13,15 +16,15 @@ public final class DonationDtos {
 
     public record DonationRequest(
             @NotNull DonationType type,
-            BigDecimal amount,
-            String currency,
-            String itemName,
+            @Positive @DecimalMax("100000000") BigDecimal amount,
+            @Size(max = 10) String currency,
+            @Size(max = 255) String itemName,
             ResourceCategory itemCategory,
-            Integer quantity,
-            String unit,
+            @Positive Integer quantity,
+            @Size(max = 50) String unit,
             Long crisisId,
             Long helpRequestId,
-            String note) {}
+            @Size(max = 1000) String note) {}
 
     public record DonationStatusUpdate(
             @NotNull DonationStatus status,

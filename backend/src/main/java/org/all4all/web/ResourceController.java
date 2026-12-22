@@ -32,7 +32,7 @@ public class ResourceController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    @PreAuthorize("isAuthenticated()")
+    @PreAuthorize("hasAnyRole('ADMIN','COORDINATOR') or (#req.ownerProviderId() != null and @providerSecurity.isOwner(#req.ownerProviderId()))")
     public ResourceResponse create(@Valid @RequestBody ResourceRequest req) {
         return resourceService.create(req);
     }

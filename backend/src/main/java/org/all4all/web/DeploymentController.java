@@ -39,13 +39,13 @@ public class DeploymentController {
     }
 
     @GetMapping("/help-requests/{helpRequestId}")
-    @PreAuthorize("isAuthenticated()")
+    @PreAuthorize("hasAnyRole('ADMIN','COORDINATOR')")
     public List<DeploymentResponse> byHelpRequest(@PathVariable Long helpRequestId) {
         return deploymentService.findByHelpRequest(helpRequestId);
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("isAuthenticated()")
+    @PreAuthorize("hasAnyRole('ADMIN','COORDINATOR')")
     public DeploymentResponse get(@PathVariable Long id) {
         return deploymentService.get(id);
     }

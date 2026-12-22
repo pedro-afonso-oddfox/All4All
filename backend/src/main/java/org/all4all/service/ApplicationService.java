@@ -42,6 +42,7 @@ public class ApplicationService {
         String email = SecurityContextHolder.getContext().getAuthentication().getName();
         User user = userRepository.findByEmail(email)
                 .orElseThrow(() -> new EntityNotFoundException("Authenticated user not found"));
+        emailService.requireVerifiedSender(user);
         Provider provider = providerRepository.findByUserId(user.getId())
                 .orElseThrow(() -> new IllegalStateException("No provider profile — create one first"));
 

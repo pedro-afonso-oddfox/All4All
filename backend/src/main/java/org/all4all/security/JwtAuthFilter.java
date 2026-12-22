@@ -1,5 +1,7 @@
 package org.all4all.security;
 
+import io.jsonwebtoken.Claims;
+import io.jsonwebtoken.JwtException;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -8,6 +10,7 @@ import org.springframework.lang.NonNull;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.web.authentication.WebAuthenticationDetailsSource;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
@@ -34,20 +37,20 @@ public class JwtAuthFilter extends OncePerRequestFilter {
                                     @NonNull FilterChain filterChain) throws ServletException, IOException {
         String header = request.getHeader("Authorization");
         if (header != null && header.startsWith("Bearer ")) {
-            String token = header.substring(7);
-            if (jwtService.isValid(token) && SecurityContextHolder.getContext().getAuthentication() == null) {
+            if (SecurityContextHolder.getContext().getAuthentication() == null) {
                 try {
-                    String email = jwtService.extractEmail(token);
-                    UserDetails userDetails = userDetailsService.loadUserByUsername(email);
-                    UsernamePasswordAuthenticationToken authentication =
-                            new UsernamePasswordAuthenticationToken(userDetails, null, userDetails.getAuthorities());
-                    authentication.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
-                    SecurityContextHolder.getContext().setAuthentication(authentication);
-                } catch (Exception e) {
-                    // Token is cryptographically valid but the user no longer exists
-                    // (e.g. in-memory DB was reset). Proceed as anonymous so Spring
-                    // Security returns 401 instead of leaking a confusing 403.
-                    log.debug("JWT valid but user not found — proceeding as anonymous: {}", e.getMessage());
+                    Claims claims = jwtService.parse(header.substring(7));
+                    UserDetails userDetails = userDetailsService.loadUserByUsername(claims.getSubject());
+                    if (jwtService.matchesPassword(claims, userDetails.getPassword())) {
+                        UsernamePasswordAuthenticationToken authentication =
+                                new UsernamePasswordAuthenticationToken(userDetails, null, userDetails.getAuthorities());
+                        authentication.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
+                        SecurityContextHolder.getContext().setAuthentication(authentication);
+                    }
+                } catch (JwtException | IllegalArgumentException | UsernameNotFoundException e) {
+                    // Forged, expired or for a deleted account: carry on as anonymous, and
+                    // Spring Security answers 401 wherever a login is required.
+                    log.debug("Ignoring bearer token: {}", e.getMessage());
                 }
             }
         }

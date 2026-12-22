@@ -3,12 +3,13 @@ import { Suspense, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { useAuth } from '@/contexts/AuthContext';
 import { auth } from '@/lib/api';
+import { safeReturnTo } from '@/lib/safe-url';
 import Link from 'next/link';
 
 function VerifyEmailSentContent() {
   const { email } = useAuth();
   const searchParams = useSearchParams();
-  const returnTo = searchParams.get('returnTo') ?? '';
+  const returnTo = safeReturnTo(searchParams.get('returnTo'));
 
   const [resent, setResent] = useState(false);
   const [loading, setLoading] = useState(false);
